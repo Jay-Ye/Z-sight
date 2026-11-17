@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Z-sight: Unifying Vision-Language-Action and Latent World Modeling</title>
+<meta name="description" content="Z-sight is a robot foundation model that predicts the future in its VLM's own visual token space and denoises it jointly with actions.">
+<meta property="og:title" content="Z-sight: Unifying Vision-Language-Action and Latent World Modeling">
+<meta property="og:description" content="A robot foundation model that predicts the future in its VLM's own visual token space and denoises it jointly with actions.">
+<meta property="og:image" content="assets/img/hero.jpg">
+<meta name="theme-color" content="#0b1719">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Instrument+Sans:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="zglyph" viewBox="0.1 -6.45 7.1 6.7">
+    <path d="M4.234-3.188C4.609-3.172 4.781-3.141 4.828-3.094 4.844-3.078 4.844-3.047 4.859-3.031 4.859-2.938 4.938-2.938 4.969-2.938 5.125-2.938 5.406-3.094 5.406-3.281 5.406-3.5 5.016-3.547 4.813-3.563 4.797-3.563 4.672-3.578 4.672-3.578 4.672-3.594 4.813-3.734 4.891-3.813 5.75-4.672 6.953-6.031 6.953-6.125 6.953-6.156 6.938-6.188 6.875-6.188 6.813-6.188 6.578-6.141 6.313-5.938 6.156-5.938 5.922-5.938 5.406-6.031 4.906-6.125 4.578-6.188 4.219-6.188 3.641-6.188 3.094-5.984 2.625-5.688 1.797-5.172 1.734-4.656 1.734-4.641 1.734-4.609 1.734-4.563 1.813-4.563 1.984-4.563 2.531-4.828 2.609-5.078 2.734-5.422 2.844-5.625 3.469-5.625 3.547-5.625 3.797-5.625 4.344-5.531 4.797-5.453 5.172-5.375 5.484-5.375 5.594-5.375 5.703-5.375 5.813-5.406 5.328-4.844 4.906-4.375 4.125-3.578L3.219-3.578C2.734-3.578 2.656-3.297 2.656-3.266 2.656-3.188 2.734-3.188 2.891-3.188L3.719-3.188C3.656-3.109 3.219-2.688 2.047-1.625 2.031-1.609 1.375-1.016.625-.375.5-.281.328-.125.328-.063.328-.031.344 0 .406 0 .531 0 .719-.094.828-.156 1-.25 1.156-.25 1.297-.25 1.703-.25 2.297-.188 2.703-.141 3.141-.078 3.75 0 4.203 0 4.859 0 5.391-.375 5.688-.641 6.234-1.125 6.391-1.766 6.391-1.828 6.391-1.875 6.359-1.891 6.313-1.891 6.141-1.891 5.594-1.625 5.516-1.359 5.469-1.188 5.375-.875 5.094-.563 4.828-.563 4.5-.563 3.672-.672 3.219-.719 2.531-.813 2.063-.813 2-.813 1.781-.813 1.609-.781Z"/>
+  </symbol>
+</svg>
+
+<a class="skip" href="#idea">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="mark" href="#top" aria-label="Z-sight, back to top"><svg class="z"><use href="#zglyph"/></svg><span>-sight</span></a>
+  <nav aria-label="Sections">
+    <a href="#idea">Idea</a>
+    <a href="#model">Model</a>
+    <a href="#robot">Robot</a>
+    <a href="#results">Results</a>
+    <a href="#probe">Analysis</a>
+  </nav>
+  <a class="nav-cta" href="assets/paper/zsight.pdf">Paper</a>
+</header>
+
+<main>
+
+<section class="hero" id="top">
+  <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero.jpg">
+    <source src="assets/video/hero.mp4" type="video/mp4">
+  </video>
+  <div class="hero-shade"></div>
+  <div class="hero-copy wrap">
+    <h1 aria-label="Z-sight"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span aria-hidden="true">-sight</span></h1>
+    <p class="hero-title">Unifying Vision-Language-Action and Latent World Modeling</p>
+    <p class="hero-line">A robot foundation model that predicts what it will see next, in the same visual tokens it sees the present with, and decides how to move while that prediction is still forming.</p>
+    <div class="hero-actions">
+      <a class="btn solid" href="assets/paper/zsight.pdf">Read the paper</a>
+      <a class="btn ghost" href="#robot">Watch the robot</a>
+    </div>
+  </div>
+  <div class="hero-foot wrap">
+    <span>Unitree G1 running Z-sight. Footage at 2× speed.</span>
+    <button id="heroToggle" class="hero-toggle" aria-pressed="false">Pause video</button>
+  </div>
+</section>
+
+<section class="byline">
+  <div class="wrap">
+    <ol class="authors">
+      <li>Junjie Ye<sup>1,2,*</sup></li><li>Yiqi Zhao<sup>2,*</sup></li><li>Muchen Xu<sup>2,*</sup></li><li>Celina Shiyu Wang<sup>2</sup></li><li>Hao Dong<sup>2</sup></li><li>Ruohai Ge<sup>2</sup></li><li>Rong Xue<sup>2</sup></li><li>Benjamin J Kolligs<sup>1</sup></li><li>Aditya Dutt<sup>1</sup></li><li>Sasanka Nagavalli<sup>1</sup></li><li>Nassim A. Samad<sup>1</sup></li><li>Gaurav S. Sukhatme<sup>2</sup></li><li>Jyotirmoy V. Deshmukh<sup>2</sup></li><li>Yue Wang<sup>2,†</sup></li><li>Yuliang Guo<sup>1,†</sup></li>
+    </ol>
+    <p class="affils">
+      <a href="https://mavenrobotics.ai" rel="noopener"><sup>1</sup>Maven Robotics</a>
+      <a href="https://www.usc.edu" rel="noopener"><sup>2</sup>University of Southern California</a>
+      <span><sup>*</sup>Equal contribution</span>
+      <span><sup>†</sup>Equal advising</span>
+    </p>
+    <div class="links">
+      <a class="chip" href="assets/paper/zsight.pdf">Paper (PDF)</a>
+      <span class="chip off">arXiv, coming soon</span>
+      <span class="chip off">Code, coming soon</span>
+      <a class="chip" href="#cite">BibTeX</a>
+    </div>
+  </div>
+</section>
+
+<section class="idea" id="idea">
+  <div class="wrap">
+    <div class="split">
+      <h2>Foresight, in the tokens the policy already sees with.</h2>
+      <div class="prose">
+        <p>Vision-language-action models map the current observation straight to actions. World action models add a prediction of the future, and control improves, but they inherit the cost of a video generator. Latent alternatives skip pixels, yet they usually predict the features of a frozen external encoder, a space the policy itself never perceives in.</p>
+        <p>Z-sight predicts the future directly in the visual token space of its own VLM. A foresight expert and an action expert sit beside the VLM in a mixture-of-transformers and denoise future spatial tokens and actions together, with no pixel reconstruction and no external encoder.</p>
+      </div>
+    </div>
+
+    <div class="paradigms" role="list">
+      <article class="pd" role="listitem">
+        <header><h3>VLA</h3><p>No explicit foresight</p></header>
+        <div class="chain">
+          <div class="unit"><div class="blk vlm">VLM<small>vision encoder</small></div></div>
+          <i class="wire"></i>
+          <div class="unit"><div class="blk act">Action expert</div><div class="out"><span class="toks act"><b></b><b></b><b></b><b></b></span><em>actions</em></div></div>
+        </div>
+      </article>
+      <article class="pd" role="listitem">
+        <header><h3>WAM</h3><p>Foresight in pixels</p></header>
+        <div class="chain">
+          <div class="unit"><div class="blk vid">Video diffusion</div><div class="out"><span class="frames"><b></b><b></b><b></b></span><em>future video</em></div></div>
+          <i class="wire"></i>
+          <div class="unit"><div class="blk act">Action expert</div><div class="out"><span class="toks act"><b></b><b></b><b></b><b></b></span><em>actions</em></div></div>
+        </div>
+      </article>
+      <article class="pd ours" role="listitem">
+        <header><h3><svg class="z"><use href="#zglyph"/></svg>-sight</h3><p>Foresight in the VLM's native space</p></header>
+        <div class="chain">
+          <div class="unit"><div class="blk vlm">VLM<small>vision encoder</small></div></div>
+          <i class="wire"></i>
+          <div class="unit"><div class="blk fore">Foresight expert</div><div class="out"><span class="toks fore"><b></b><b></b><b></b><b></b></span><em>future visual tokens</em></div></div>
+          <i class="wire live"></i>
+          <div class="unit"><div class="blk act">Action expert</div><div class="out"><span class="toks act"><b></b><b></b><b></b><b></b></span><em>actions</em></div></div>
+        </div>
+      </article>
+    </div>
+
+    <dl class="facts">
+      <div><dt>73.3%</dt><dd>success across six real Unitree G1 tasks, 20.0 points above the strongest baseline</dd></div>
+      <div><dt>81.9%</dt><dd>on SIMPLE humanoid loco-manipulation, 9.6 points above the strongest baseline</dd></div>
+      <div><dt>110 ms</dt><dd>per 30-step action chunk on one RTX 4090, with foresight kept on at test time</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="stage" id="model">
+  <div class="wrap">
+    <div class="split">
+      <h2>One pass denoises the future and the action together.</h2>
+      <div class="prose">
+        <p>Both experts start from Gaussian noise and share one schedule. At every step the foresight expert sharpens its estimate of the future tokens, and the action expert attends to that estimate while refining the action chunk. Drag the steps to see both streams resolve.</p>
+      </div>
+    </div>
+
+    <div class="denoise" id="denoise">
+      <figure class="pane">
+        <figcaption><b class="dot vlm"></b>Present tokens<span>encoded once, cached</span></figcaption>
+        <div class="grid-holder">
+          <canvas id="cvNow" width="640" height="480" aria-label="Current head-camera frame shown as a grid of visual tokens"></canvas>
+          <img class="inset" src="assets/img/ego_now.jpg" alt="Head-camera frame: a robot hand holding a fruit plate in front of a closed fridge" loading="lazy">
+        </div>
+      </figure>
+
+      <div class="link" aria-hidden="true"><i></i></div>
+
+      <figure class="pane">
+        <figcaption><b class="dot fore"></b>Foresight expert<span>future tokens, forming</span></figcaption>
+        <div class="grid-holder">
+          <canvas id="cvFut" width="640" height="480" aria-label="Future visual tokens resolving from noise"></canvas>
+          <img class="inset" src="assets/img/ego_future.jpg" alt="A later head-camera frame from the same episode: the fridge door is open" loading="lazy">
+        </div>
+      </figure>
+
+      <div class="link read" aria-hidden="true"><i></i><span>reads</span></div>
+
+      <figure class="pane">
+        <figcaption><b class="dot act"></b>Action expert<span>30-step action chunk</span></figcaption>
+        <div class="grid-holder">
+          <canvas id="cvAct" width="640" height="480" aria-label="Action trajectories resolving from noise"></canvas>
+        </div>
+      </figure>
+
+      <div class="scrub">
+        <button id="dnPlay" class="play" aria-label="Pause the animation">Pause</button>
+        <label for="dnStep">Denoising step</label>
+        <input id="dnStep" type="range" min="0" max="10" step="1" value="0">
+        <output id="dnOut" for="dnStep">0 / 10</output>
+        <span class="tau">noise level <b id="dnTau">1.0</b></span>
+      </div>
+    </div>
+    <p class="fineprint">Schematic. Each cell shows the average colour of an image patch from a real G1 head-camera frame, standing in for the feature vector the model actually predicts. The inset in the middle panel is a later frame of the same episode. Such frames supervise training through an EMA copy of the vision encoder and are never available at test time. Action curves are illustrative.</p>
+
+    <div class="trio">
+      <div><h3>The target space co-evolves</h3><p>Future targets come from an exponential-moving-average teacher of the VLM's own vision encoder, so perception and prediction stay aligned through pre-training and adaptation.</p></div>
+      <div><h3>Nothing is decoded to pixels</h3><p>The foresight expert uses flow matching over spatial tokens. Scene layout is preserved without a pixel decoder or a video backbone.</p></div>
+      <div><h3>Ten shared steps, one forward pass each</h3><p>The VLM prefix is encoded once and cached. Running the two streams one after the other instead costs 1.81× the latency and loses 8.9 points on SIMPLE Hard.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="robot" id="robot">
+  <div class="wrap">
+    <div class="split">
+      <h2>Six everyday tasks on a real humanoid.</h2>
+      <div class="prose">
+        <p>A Unitree G1 with two dexterous hands and one head camera. Two tasks are short tabletop pick-and-place. Four chain walking, whole-body motion and grasping over several stages, which is where an action-only policy tends to stall after the first subgoal.</p>
+      </div>
+    </div>
+
+    <div class="tasks">
+      <div class="tabs" role="tablist" aria-label="Real-world tasks" id="taskTabs"></div>
+      <div class="player">
+        <video id="taskVideo" controls muted playsinline loop preload="none"></video>
+        <p class="vcap" id="taskCap"></p>
+      </div>
+      <aside class="tinfo" id="taskInfo" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<section class="results" id="results">
+  <div class="wrap">
+    <div class="split">
+      <h2>Largest gains where the task has more than one stage.</h2>
+      <div class="prose">
+        <p>Compared with three VLAs (π<sub>0.5</sub>, GR00T N1.7, Ψ<sub>0</sub>) and a video-based world action model (Fast-WAM), each adapted on the same demonstrations.</p>
+      </div>
+    </div>
+
+    <div class="rgrid">
+      <figure class="card wide">
+        <figcaption><h3>Unitree G1, real world</h3><p>Average over six tasks, 10 trials each. Solid bar: success rate. Light bar: progress score, the share of stages completed in order.</p></figcaption>
+        <div class="bars" id="g1Avg"></div>
+        <p class="note">On the four multi-stage tasks Z-sight averages 72.5% success, against 50.0% for Fast-WAM and at most 32.5% for the VLA baselines.</p>
+      </figure>
+
+      <figure class="card wide">
+        <figcaption><h3>SIMPLE, simulated humanoid</h3><p>Success rate on 12 teleoperation tasks, averaged over three difficulty levels and three evaluation passes of one checkpoint per method.</p></figcaption>
+        <div class="duo">
+          <div class="col">
+            <div class="bars" id="simpleAvg"></div>
+            <p class="note"><svg class="z"><use href="#zglyph"/></svg>-sight by level: 86.7% (L0), 85.8% (L1), 73.1% (L2, randomized target positions). It is first or tied on 11 of the 12 tasks.</p>
+          </div>
+          <div class="col">
+            <div class="dots" id="simpleTasks"></div>
+            <div class="legend"><span><i class="k ours"></i>Z-sight</span><span><i class="k base"></i>GR00T N1.7, Fast-WAM, Ψ<sub>0</sub></span><span>Hover or focus a task for all four values.</span></div>
+          </div>
+        </div>
+      </figure>
+
+      <figure class="card">
+        <figcaption><h3>LIBERO, single arm</h3><p>Success rate (%) per suite.</p></figcaption>
+        <div class="tbl-wrap"><table id="liberoTbl"></table></div>
+      </figure>
+
+      <figure class="card">
+        <figcaption><h3>RoboTwin 2.0, bimanual</h3><p>Success rate (%) over 50 tasks, trained on clean data, tested clean (C2C) and randomized (C2R).</p></figcaption>
+        <div class="tbl-wrap"><table id="twinTbl"></table></div>
+        <p class="note">π<sub>0.5</sub> remains ahead under randomization. Z-sight has the best clean score and the best average.</p>
+      </figure>
+
+      <figure class="card wide">
+        <figcaption><h3>Inference latency</h3><p>Median milliseconds per action chunk on one RTX 4090, 480×640 observations. Shorter is faster.</p></figcaption>
+        <div class="bars" id="latency"></div>
+        <p class="note">GR00T N1.7 is faster with four denoising steps and no future generation. Fast-WAM skips future generation at test time and is still slower. At 10 Hz control, one Z-sight chunk covers 3 s of motion.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="probe" id="probe">
+  <div class="wrap">
+    <div class="split">
+      <h2>Does the policy really use its foresight? We tampered with it to find out.</h2>
+      <div class="prose">
+        <p>With the weights frozen, we replace what the action expert reads from the foresight stream at test time. Pick an intervention.</p>
+      </div>
+    </div>
+
+    <div class="lab">
+      <div class="opts" role="radiogroup" aria-label="Intervention on the foresight stream" id="probeOpts"></div>
+      <div class="readout">
+        <div class="stream">
+          <canvas id="cvProbe" width="480" height="360" aria-hidden="true"></canvas>
+          <p id="probeDesc"></p>
+        </div>
+        <div class="bars" id="probeBars"></div>
+      </div>
+    </div>
+    <p class="fineprint">Success rate (%) on SIMPLE Hard (120 episodes) and RoboTwin 2.0 (1,000 episodes per condition). The tick marks the unmodified model. The token grid is a schematic of the stream contents.</p>
+
+    <div class="rgrid two">
+      <figure class="card">
+        <figcaption><h3>The gain comes from predicting, not from extra parameters</h3><p>Same mid-trained checkpoint, same data and schedule. Success rate (%); C2C and C2R are RoboTwin 2.0.</p></figcaption>
+        <div class="tbl-wrap"><table id="ablTbl"></table></div>
+      </figure>
+      <figure class="card">
+        <figcaption><h3>What the future is predicted in matters</h3><p>Controlled alternatives for the prediction target. Success rate (%); C2C and C2R are RoboTwin 2.0.</p></figcaption>
+        <div class="tbl-wrap"><table id="designTbl"></table></div>
+      </figure>
+      <figure class="card wide">
+        <figcaption><h3>The prediction is closer to the real future than the present is, and a better one would help further</h3><p>11,676 held-out observation-to-future windows across the six G1 tasks, compared against the future tokens of the EMA target encoder.</p></figcaption>
+        <div class="duo even">
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Token similarity to the true future</th><th>Cosine</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td>Predicted future</td><td>0.955</td></tr>
+              <tr><td>Present frame, copied</td><td>0.921</td></tr>
+              <tr><td>Future from an unrelated window</td><td>0.850</td></tr>
+              <tr><td>Predicted change vs. true change<small>both measured from the present frame</small></td><td>0.646</td></tr>
+            </tbody>
+          </table></div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>Future tokens given to the action expert</th><th>Action MSE</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr class="ours"><td>The model's own prediction</td><td>0.0495</td><td>reference</td></tr>
+              <tr><td>True future tokens</td><td>0.0436</td><td>−11.9%</td></tr>
+              <tr><td>Clean present frame</td><td>0.0635</td><td>+28.3%</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <p class="note">Action MSE is normalized open-loop error against demonstration chunks, with the initial action noise held fixed. Lower is better.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="training" id="training">
+  <div class="wrap">
+    <div class="split">
+      <h2>Trained on people first, then robots, then the target body.</h2>
+      <div class="prose">
+        <p>A 3.18B-parameter model: a Qwen3.5-2B VLM (2.22B) with a foresight expert and an action expert of 0.48B each.</p>
+      </div>
+    </div>
+
+    <ol class="stages">
+      <li><h3>Pre-train</h3><p class="amt">1,977 h of egocentric human video</p><p>Only the VLM is trained, predicting discrete FAST tokens of hand motion from EgoDex and EgoVerse.</p></li>
+      <li><h3>Mid-train</h3><p class="amt">2,753 h of robot data, with 20% human replay</p><p>The foresight and action experts are added and trained under knowledge insulation on AgiBot World and Humanoid Everyday.</p></li>
+      <li><h3>Post-train</h3><p class="amt">Demonstrations on the target embodiment</p><p>Action gradients update the whole policy. The future-prediction loss updates only the foresight expert, while the EMA teacher keeps tracking the adapting encoder.</p></li>
+    </ol>
+
+    <figure class="mix">
+      <figcaption>4,731 hours of pre-training and mid-training data</figcaption>
+      <div class="mixbar" id="mixbar"></div>
+    </figure>
+  </div>
+</section>
+
+<section class="cite" id="cite">
+  <div class="wrap">
+    <h2>Cite</h2>
+    <div class="bib">
+      <button id="copyBib" class="btn ghost dark">Copy BibTeX</button>
+<pre id="bibtex">@misc{ye2026zsight,
+  title  = {Z-sight: Unifying Vision-Language-Action and Latent World Modeling},
+  author = {Ye, Junjie and Zhao, Yiqi and Xu, Muchen and Wang, Celina Shiyu and
+            Dong, Hao and Ge, Ruohai and Xue, Rong and Kolligs, Benjamin J and
+            Dutt, Aditya and Nagavalli, Sasanka and Samad, Nassim A. and
+            Sukhatme, Gaurav S. and Deshmukh, Jyotirmoy V. and Wang, Yue and
+            Guo, Yuliang},
+  year   = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Back to top"><svg class="z"><use href="#zglyph"/></svg><span>-sight</span></a>
+    <p>Maven Robotics and the University of Southern California</p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="js/main.js" defer></script>
+</body>
+</html>
