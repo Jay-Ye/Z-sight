@@ -232,7 +232,13 @@ tr.ours td:first-child { font-weight: 600; }
   .paradigms { grid-template-columns: 1fr; }
   .pd { border-right: 0; border-bottom: 1px solid var(--line); min-height: 0; }
   .pd:last-child { border-bottom: 0; }
-  .fig.dark .denoise { grid-template-columns: 1fr; padding: 18px; }
+  .fig.dark .denoise { grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px; }
+  .fig.dark .pane:nth-child(3) { grid-column: 1 / -1; }
+  .fig.dark .pane:nth-child(3) canvas { aspect-ratio: 5 / 2; }
+  .plabel { font-size: 13.5px; margin-bottom: 8px; }
+  .inset { right: 5px; bottom: 5px; width: 30%; border-width: 1.5px; }
+  .scrub { gap: 10px; }
+  .scrub output { min-width: 74px; }
   .chart.duo { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
@@ -240,7 +246,11 @@ tr.ours td:first-child { font-weight: 600; }
   .wrap { width: calc(100% - 32px); }
   .nav { padding-inline: 16px; }
   .nav nav { gap: 18px; }
-  .blk { min-width: 0; padding: 0 8px; font-size: 13px; }
+  .pd { padding: 20px 16px 22px; }
+  .blk { min-width: 0; max-width: 92px; padding: 0 8px; font-size: 12.5px; }
+  .blk small { font-size: 10.5px; }
+  .wire { min-width: 8px; }
+  .out em { white-space: normal; text-align: center; max-width: 84px; }
   .out em { font-size: 12px; }
   .hbar { grid-template-columns: 78px 1fr; gap: 8px; font-size: 14px; }
   .hbar .lab { font-size: 0; }
