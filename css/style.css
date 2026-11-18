@@ -139,8 +139,10 @@ h3 { font: 600 19px/1.25 var(--display); letter-spacing: -0.01em; }
 .toks.act b { background: var(--act); }
 .toks.act b { --o: 1; opacity: var(--o); animation: settle 2.4s ease-in-out infinite; animation-delay: .6s; }
 .toks.act b:nth-child(1) { --o: .35; } .toks.act b:nth-child(2) { --o: .55; animation-delay: .75s; } .toks.act b:nth-child(3) { --o: .75; animation-delay: .9s; } .toks.act b:nth-child(4) { animation-delay: 1.05s; }
-.toks.fore b { background: var(--fore); animation: settle 2.4s ease-in-out infinite; }
-.toks.fore b:nth-child(2) { animation-delay: .15s; } .toks.fore b:nth-child(3) { animation-delay: .3s; } .toks.fore b:nth-child(4) { animation-delay: .45s; }
+.toks.fore b, .toks.vid b { animation: settle 2.4s ease-in-out infinite; }
+.toks.fore b { background: var(--fore); }
+.toks.vid b { background: var(--vid); }
+:is(.toks.fore, .toks.vid) b:nth-child(2) { animation-delay: .15s; } :is(.toks.fore, .toks.vid) b:nth-child(3) { animation-delay: .3s; } :is(.toks.fore, .toks.vid) b:nth-child(4) { animation-delay: .45s; }
 @keyframes settle { 0%, 100% { opacity: .18; transform: scale(.78); } 45%, 80% { opacity: var(--o, 1); transform: none; } }
 .frames b { width: 22px; height: 16px; border-radius: 3px; border: 1.5px solid var(--vid); background: #fbeeda; margin-left: -12px; }
 .frames b:first-child { margin-left: 0; }
@@ -352,7 +354,7 @@ td small { display: block; color: var(--ink-3); font-size: 12.5px; font-weight: 
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .wire.live::after, .link i::after, .toks.fore b, .toks.act b { animation: none; }
+  .wire.live::after, .link i::after, .toks.fore b, .toks.vid b, .toks.act b { animation: none; }
   .link i::after, .wire.live::after { display: none; }
   .bar .fill, .bar .ghost { transition: none; }
 }
