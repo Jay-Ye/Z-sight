@@ -3,7 +3,6 @@
   const $ = (s, r = document) => r.querySelector(s);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fmt = v => (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
 
   /* ---------- hero ---------- */
   const heroVideo = $('#heroVideo');
@@ -24,7 +23,8 @@
   // hero chapters: one bar per task, [label, seconds in the cut]
   const segHost = $('#heroSegs'); let acc = 0;
   const segs = [['Chair', 13 / 3], ['Trash', 13], ['Book', 29 / 3], ['Fruit', 22]].map(([label, d]) => {
-    const b = el('button', 'seg-btn', '<i><b></b></i>'), s = { b, bar: null, t0: acc, d };
+    const b = el('button', 'seg-btn', `<i><b></b></i><span>${label}</span>`), s = { b, bar: null, t0: acc, d };
+    b.type = 'button';
     b.setAttribute('aria-label', `Jump to the ${label} task`);
     s.bar = b.querySelector('b'); b.style.flex = `${d} 1 0`; acc += d;
     b.addEventListener('click', () => { heroVideo.currentTime = s.t0 + 0.01; heroVideo.play().catch(() => {}); });
@@ -32,19 +32,24 @@
   });
   (function tick() {
     const t = heroVideo.currentTime;
-    segs.forEach(s => { s.bar.style.width = Math.max(0, Math.min(1, (t - s.t0) / s.d)) * 100 + '%'; });
+    segs.forEach(s => {
+      s.bar.style.width = Math.max(0, Math.min(1, (t - s.t0) / s.d)) * 100 + '%';
+      s.b.classList.toggle('on', t >= s.t0 && t < s.t0 + s.d);
+    });
     requestAnimationFrame(tick);
   })();
 
   /* ---------- names ---------- */
   const Z = '<span class="nw"><svg class="z"><use href="#zglyph"/></svg>-sight</span>';
-  const FW = 'Fast-WAM', PSI = 'Ψ<sub>0</sub>', GR = 'GR00T N1.7', PI = 'π<sub>0.5</sub>';
 
   /* ---------- task videos ---------- */
   const VIDEOS = [
-    ['chair', 'Push the chair under the table.', '1× speed'], ['book', 'Put the book on the shelf.', '1× speed'],
-    ['trash', 'Throw the trash into the bin.', '1× speed'], ['fruit', 'Put the fruit bowl in the fridge.', '1× speed'],
-    ['dog', 'Put the plush dog into the bin.', ''], ['puffs', 'Put the puffs into the drawer.', '']
+    ['chair', 'Push the chair under the table.', '1× speed'],
+    ['book', 'Put the book on the shelf.', '1× speed'],
+    ['trash', 'Throw the trash into the bin.', '1× speed'],
+    ['fruit', 'Put the fruit bowl in the fridge.', '1× speed'],
+    ['dog', 'Put the plush dog into the bin.', '1× speed'],
+    ['puffs', 'Put the puffs into the drawer.', '1× speed']
   ];
   const vgrid = $('#vgrid');
   const vio = new IntersectionObserver(es => es.forEach(e => {
@@ -61,36 +66,57 @@
     const toggle = () => { if (v.paused) { delete v.dataset.userPaused; v.play().catch(() => {}); } else { v.dataset.userPaused = '1'; v.pause(); } };
     v.addEventListener('click', toggle);
     v.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
-    f.append(v, el('figcaption', '', `<b>“${instr}”</b>${speed ? ' ' + speed : ''}`));
+    f.append(v, el('figcaption', '', `<b>“${instr}”</b>${speed ? ' · ' + speed : ''}`));
     vgrid.append(f); vio.observe(v);
   });
 
   /* ---------- tables ---------- */
-  // best value per numeric column is bolded
-  function table(host, head, rows, oursIdx, digits = 1) {
+  function table(host, head, rows, { oursIdx = -1, digits = 1, lowerCols = [], sepIdx = [] } = {}) {
     const cols = head.length - 1;
-    const best = Array.from({ length: cols }, (_, c) => Math.max(...rows.map(r => typeof r[c + 1] === 'number' ? r[c + 1] : -1)));
+    const best = Array.from({ length: cols }, (_, c) => {
+      const vals = rows.map(r => r[c + 1]).filter(v => typeof v === 'number');
+      if (!vals.length) return null;
+      return lowerCols.includes(c + 1) ? Math.min(...vals) : Math.max(...vals);
+    });
     host.innerHTML = '<thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
-      rows.map((r, i) => `<tr${i === oursIdx ? ' class="ours"' : ''}>` + r.map((v, c) => {
-        if (c === 0 || typeof v !== 'number') return `<td>${v}</td>`;
-        const d = Array.isArray(digits) ? digits[c - 1] : digits;
-        return `<td${v === best[c - 1] ? ' class="best"' : ''}>${v.toFixed(d)}</td>`;
-      }).join('') + '</tr>').join('') + '</tbody>';
+      rows.map((r, i) => {
+        const cls = [i === oursIdx ? 'ours' : '', sepIdx.includes(i) ? 'sep' : ''].filter(Boolean).join(' ');
+        return `<tr${cls ? ` class="${cls}"` : ''}>` + r.map((v, c) => {
+          if (c === 0 || typeof v !== 'number') return `<td>${v}</td>`;
+          const d = Array.isArray(digits) ? digits[c - 1] : digits;
+          return `<td${v === best[c - 1] ? ' class="best"' : ''}>${v.toFixed(d)}</td>`;
+        }).join('') + '</tr>';
+      }).join('') + '</tbody>';
   }
-  table($('#probeTbl'), ['What the action expert reads', 'Declared as', 'SIMPLE Hard', 'C2C', 'C2R'], [
-    ['The model’s own prediction', 'prediction', 73.1, 82.4, 40.1],
-    ['Gaussian noise', 'pure noise', 61.7, 79.0, 33.9],
-    ['Gaussian noise', 'prediction', 16.7, 50.5, 15.3],
-    ['Another episode’s prediction', 'prediction', 11.7, 7.5, 4.0],
-    ['The present frame, repeated', 'prediction', 5.8, 7.8, 2.0],
-    ['Nothing (attention blocked)', 'prediction', 7.5, 5.8, 1.8]
-  ], 0);
 
-  table($('#designTbl'), ['Future supervision', 'SIMPLE Hard', 'C2C', 'C2R'], [
-    [Z + ': generate the VLM’s own tokens', 73.1, 82.4, 40.1],
-    ['Generate frozen DINOv2-B features', 70.8, 76.7, 26.6],
-    ['Align to DINOv2-B features, FLARE-style', 67.5, 74.6, 20.9]
-  ], 0);
+  table($('#latencyTbl'), ['Method', 'Online foresight', 'Denoising steps', 'Median (ms) ↓'], [
+    ['GR00T N1.7', 'No', '4', 60.0],
+    [Z, 'Yes', '10', 109.5],
+    ['π<sub>0.5</sub>', 'No', '10', 120.5],
+    ['Ψ<sub>0</sub>', 'No', '10', 149.7],
+    ['Fast-WAM', 'Skipped at test time', '10', 155.9]
+  ], { oursIdx: 1, digits: 1, lowerCols: [3] });
+
+  table($('#probeTbl'), ['Foresight stream input', 'Noise schedule', 'SIMPLE Hard', 'C2C', 'C2R'], [
+    ['Model prediction (unmodified)', 'shared (σ = τ)', 73.1, 82.4, 40.1],
+    ['Gaussian noise', 'uncertain (σ = 1)', 61.7, 79.0, 33.9],
+    ['Gaussian noise', 'shared (σ = τ)', 16.7, 50.5, 15.3],
+    ['Swapped prediction (other episode)', 'shared (σ = τ)', 11.7, 7.5, 4.0]
+  ], { oursIdx: 0 });
+
+  table($('#mseTbl'), ['Future tokens supplied to action expert', 'Action MSE ↓', 'Relative change'], [
+    ['Model’s own prediction (σ = τ)', 0.0495, 'reference'],
+    ['Ground-truth future tokens (σ = τ)', 0.0436, '−11.9%'],
+    ['Clean present-frame tokens (σ = 0)', 0.0635, '+28.3%']
+  ], { oursIdx: 0, digits: 4, lowerCols: [1] });
+
+  table($('#designTbl'), ['Variant', 'SIMPLE Hard', 'C2C', 'C2R'], [
+    [Z + ': co-evolving native tokens + joint denoising', 73.1, 82.4, 40.1],
+    ['Frozen DINOv2-B targets + joint denoising', 70.8, 76.7, 26.6],
+    ['FLARE-style alignment to DINOv2-B', 67.5, 74.6, 20.9],
+    ['No foresight branch (action-only VLA)', 68.3, 76.3, 22.0],
+    ['No future-prediction loss (same 3.18B model)', 25.0, 60.9, 11.6]
+  ], { oursIdx: 0, sepIdx: [3] });
 
   /* ---------- charts (paper Figs. 5 and 7) ---------- */
   const COL = { z: '#e0525c', gr: '#6c9fbd', fw: '#65aa94', psi: '#daa65c', pi: '#a78aba' };
@@ -171,7 +197,6 @@
       }, rs);
       p.style.transformOrigin = `${cx}px ${cy}px`; p.style.transitionDelay = n * 140 + 'ms';
     });
-    // hover: one invisible wedge per task, with markers and a tooltip
     const tip = $('#tip'), hover = S('g', { class: 'hover' }, rs);
     const spoke = S('line', { x1: cx, y1: cy, class: 'spoke' }, hover);
     const marks = keys.map(k => S('circle', { r: 4, fill: COL[k], class: 'mark' }, hover));
@@ -186,7 +211,6 @@
         tip.innerHTML = `<b>${row[0].replace('|', '')}</b>` + keys.map((k, n) => [k, row[n + 1]]).sort((p, q) => q[1] - p[1])
           .map(([k, v]) => `<div class="row"><span><i style="background:${COL[k]}"></i>${NAME[k]}</span><span>${v.toFixed(1)}</span></div>`).join('');
         tip.hidden = false;
-        // follow the pointer when there is one, otherwise sit beside the axis end
         const box = rs.getBoundingClientRect(), sc = box.width / RW, tw = tip.offsetWidth, th = tip.offsetHeight;
         const hasPtr = ev && ev.clientX != null && ev.type !== 'focus';
         const px = hasPtr ? ev.clientX : box.left + ex * sc, py = hasPtr ? ev.clientY : box.top + ey * sc;
@@ -253,7 +277,6 @@
   const noiseGrid = () => Array.from({ length: GW * GH }, () => [0, 1, 2].map(() => Math.max(0, Math.min(255, 128 + gauss() * 58))));
 
   function drawGrid(cv, a, b, t, alpha = 1) {
-    // draws lerp(a, b, t); a and b are arrays of [r,g,b]
     const c = cv.getContext('2d'), W = cv.width, H = cv.height, gap = Math.round(W / 160);
     const cw = (W - gap * (GW - 1)) / GW, ch = (H - gap * (GH - 1)) / GH;
     c.globalAlpha = 1; c.fillStyle = '#0f2023'; c.fillRect(0, 0, W, H); c.globalAlpha = alpha;
@@ -277,7 +300,7 @@
   const resample = () => { futNoise = noiseGrid(); actNoise = target.map(r => r.map(() => gauss() * 0.75)); };
   resample();
 
-  function drawAct(t) { // t = share of target, 0..1
+  function drawAct(t) {
     const c = cvAct.getContext('2d'), W = cvAct.width, H = cvAct.height, lane = H / LANES, padX = 26;
     c.clearRect(0, 0, W, H);
     c.strokeStyle = '#1c3134'; c.lineWidth = 1;
@@ -311,7 +334,6 @@
     let e = now - t0;
     if (e >= TOTAL) { t0 = now; e = 0; resample(); }
     const s = Math.min(K, Math.floor(e / STEP)), into = e - s * STEP;
-    // each step eases from s to s+1, then holds until the next one
     const x = Math.min(1, into / EASE);
     drawDenoise(s >= K ? K : s + 1 - Math.pow(1 - x, 3));
     raf = playing && visible ? requestAnimationFrame(frame) : 0;

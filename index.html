@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Z-sight: Unifying Vision-Language-Action and Latent World Modeling</title>
-<meta name="description" content="Z-sight is a robot foundation model that predicts the future in its VLM's own visual token space and denoises it jointly with actions.">
+<meta name="description" content="Z-sight is a robot foundation model that predicts future spatial tokens in its VLM's co-evolving visual space and denoises them jointly with continuous actions.">
 <meta property="og:title" content="Z-sight: Unifying Vision-Language-Action and Latent World Modeling">
-<meta property="og:description" content="A robot foundation model that predicts the future in its VLM's own visual token space and denoises it jointly with actions.">
+<meta property="og:description" content="A robot foundation model that predicts future spatial tokens in its VLM's co-evolving visual space and denoises them jointly with continuous actions.">
 <meta property="og:image" content="assets/img/hero.jpg">
 <meta name="theme-color" content="#0b1719">
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
@@ -44,12 +44,12 @@
   <div class="hero-copy wrap">
     <h1 aria-label="Z-sight"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span aria-hidden="true">-sight</span></h1>
     <p class="hero-title">Unifying Vision-Language-Action and Latent World Modeling</p>
-    <p class="hero-line"><b>TL;DR</b> A robot foundation model that predicts future spatial tokens in its VLM's own co-evolving visual space, and denoises them jointly with continuous actions.</p>
-    <div class="hero-segs" id="heroSegs"></div>
+    <p class="hero-line"><b>TL;DR</b> A robot foundation model that predicts future spatial tokens in its VLM's co-evolving visual space and denoises them jointly with continuous actions.</p>
+    <div class="hero-segs" id="heroSegs" aria-label="Jump to a task in the video"></div>
   </div>
   <div class="hero-foot wrap">
     <div class="hero-meta">
-      <span>Autonomous, 3× speed</span>
+      <span>Autonomous closed-loop execution, 3× speed</span>
     </div>
   </div>
 </section>
@@ -63,9 +63,9 @@
   </header>
 
   <div class="col">
-    <p>Vision-language-action models (VLAs) turn what a robot currently sees into actions. They carry over the visual and language knowledge of a pre-trained VLM, but they never model what happens next.</p>
-    <p>World action models (WAMs) do. They adapt a video generator to produce the future alongside the action, and control gets better, at the price of running a large video diffusion backbone. Recent work avoids pixels by predicting the future as features instead. So far those features come from somewhere else: a separate frozen encoder such as DINOv2, or a compact embedding that policy features are aligned to. The future ends up in a different representation from the one the policy uses to see the present.</p>
-    <p>Z‑sight predicts the future in the visual tokens of its own VLM. The same vision encoder that reads the current camera frame defines what a future frame should look like, and that target keeps moving with the encoder as it is trained. The policy then generates the future tokens and the action together.</p>
+    <p>Vision-language-action models (VLAs) map current observations directly to actions. While they inherit the semantic and visual priors of a pre-trained VLM, they learn from sparse action labels alone and do not explicitly model how a scene will evolve.</p>
+    <p>World action models (WAMs) capture physical dynamics by adapting a video generator to predict future frames alongside actions, improving control at the cost of a large video diffusion backbone. Recent latent-space policies avoid pixel synthesis, yet either align intermediate policy features to compact vectors without generating a spatial future stream, or predict features of frozen external encoders such as DINOv2. As the policy's own vision encoder adapts to robot data, its perceptual space and the predicted future drift apart.</p>
+    <p>Z‑sight predicts the future directly in the visual token space of its own VLM. An online teacher tracks the policy's adapting vision encoder to supply co-evolving future targets, while a foresight expert and an action expert jointly denoise future spatial tokens and continuous actions.</p>
   </div>
 
   <figure class="fig paradigms-fig">
@@ -92,18 +92,18 @@
           <div class="unit"><div class="blk vlm">VLM<small>vision encoder</small></div></div>
           <i class="wire"></i>
           <div class="unit"><div class="blk fore">Foresight expert</div><div class="out"><span class="toks fore"><b></b><b></b><b></b><b></b></span><em>future visual tokens</em></div></div>
-          <i class="wire"></i>
+          <i class="wire live"></i>
           <div class="unit"><div class="blk act">Action expert</div><div class="out"><span class="toks act"><b></b><b></b><b></b><b></b></span><em>actions</em></div></div>
         </div>
       </div>
     </div>
-    <figcaption>A VLA has no explicit foresight. A WAM predicts the future in pixels. Z‑sight predicts it in the token space its VLM already perceives in.</figcaption>
+    <figcaption>VLAs map current observations to actions without explicit foresight. WAMs build on a video generator to predict future pixels alongside actions. Z‑sight co-denoises future spatial tokens and actions in the VLM's own representation space, allowing the action expert to read the forming prediction.</figcaption>
   </figure>
 
   <div class="col" id="model">
     <h2>How it works</h2>
-    <p>Z‑sight is a mixture-of-transformers with three streams. A Qwen3.5-2B VLM reads the instruction, the robot state and a short history of camera frames. Beside it sit two smaller experts: a foresight expert that generates the visual tokens of a frame a few seconds ahead, and an action expert that generates a 30-step action chunk.</p>
-    <p>Both experts use flow matching and start from Gaussian noise. They share one schedule of ten denoising steps. At every step the foresight expert refines its estimate of the future tokens, and the action expert attends to that estimate while it refines the action. Nothing is decoded to pixels, and the VLM is run only once per chunk.</p>
+    <p>Z‑sight is a 3.18B-parameter mixture-of-transformers with three streams. A Qwen3.5-2B VLM encodes the language instruction, proprioceptive state, and a short camera history, extending its vision tower with parameter-free causal temporal attention to capture motion within a single-frame token budget. Beside the VLM sit two 0.48B flow-matching experts: a foresight expert that predicts future spatial tokens and an action expert that generates a 30-step continuous action chunk.</p>
+    <p>At inference, the VLM prefix is encoded once with cached keys and values. Both experts then initialize from Gaussian noise and integrate over ten shared Euler steps. At every step, the foresight expert sharpens its estimate of the future visual tokens while the action expert attends directly to that forming prediction to refine the action chunk, without pixel decoding.</p>
   </div>
 
   <figure class="fig dark">
@@ -112,14 +112,14 @@
         <p class="plabel"><b class="dot vlm"></b>Present tokens</p>
         <div class="grid-holder">
           <canvas id="cvNow" width="640" height="480" aria-label="Current head-camera frame shown as a grid of visual tokens"></canvas>
-          <img class="inset" src="assets/img/ego_now.jpg" alt="Head-camera frame: a robot hand holding a fruit plate in front of a closed fridge" loading="lazy">
+          <img class="inset" src="assets/img/ego_now.jpg" alt="Head-camera frame: Unitree G1 hand holding a fruit plate in front of a closed fridge" loading="lazy">
         </div>
       </div>
       <div class="pane">
         <p class="plabel"><b class="dot fore"></b>Future tokens</p>
         <div class="grid-holder">
           <canvas id="cvFut" width="640" height="480" aria-label="Future visual tokens resolving from noise"></canvas>
-          <img class="inset" src="assets/img/ego_future.jpg" alt="A later head-camera frame from the same episode: the fridge door is open" loading="lazy">
+          <img class="inset" src="assets/img/ego_future.jpg" alt="Later head-camera frame from the same episode: the fridge door is open" loading="lazy">
         </div>
       </div>
       <div class="pane">
@@ -134,17 +134,17 @@
         <output id="dnOut" for="dnStep">step 0 / 10</output>
       </div>
     </div>
-    <figcaption>Joint denoising, shown schematically. Each cell is the average colour of an image patch from a real G1 head-camera frame, standing in for the feature vector the model predicts. The small photo in the middle is a later frame of the same episode; such frames are used only as training targets. Action curves are illustrative.</figcaption>
+    <figcaption>Schematic of joint denoising over ten shared steps. Each cell shows the average color of an image patch from a Unitree G1 head-camera frame, standing in for the high-dimensional token vector predicted by the foresight expert. The inset in the middle panel shows a later frame from the same episode, which supervises training through the EMA teacher and is unavailable at test time. Action curves are illustrative.</figcaption>
   </figure>
 
   <div class="col">
-    <p>The future targets come from an exponential-moving-average copy of the VLM's vision encoder, with gradients stopped. This keeps prediction and perception in the same space through every stage of training without letting the encoder collapse onto a trivial target.</p>
-    <p>Training has three stages. The VLM is first pre-trained on about 2,000 hours of egocentric human video. The two experts are then added and the whole model is trained on about 2,750 hours of robot data from AgiBot World and Humanoid Everyday, with human video replayed 20% of the time. Finally the model is adapted to the target robot. The full model has 3.18B parameters.</p>
+    <p>Because perception and prediction share the same encoder family, backpropagating the future-prediction loss into the VLM could cause representation collapse or erode pre-trained knowledge. Z‑sight prevents both by supervising the foresight expert against a stop-gradient exponential-moving-average (EMA) teacher of the vision encoder and blocking future-prediction gradients from entering the VLM. The vision encoder adapts solely through action supervision, while its EMA teacher keeps future targets aligned in the same space.</p>
+    <p>Training proceeds in three stages across 4,731 hours of video and robot trajectories. We first pre-train the VLM with discrete FAST action tokens on roughly 2,000 hours of egocentric human video from EgoDex and EgoVerse. We then introduce both experts under knowledge insulation on roughly 2,750 hours of cross-embodiment robot data from AgiBot World and Humanoid Everyday, replaying human video at 20% of the sampling mass. Finally, we post-train end-to-end on demonstrations from the target robot.</p>
   </div>
 
   <div class="col" id="robot">
     <h2>On a real humanoid</h2>
-    <p>We tested Z‑sight on a Unitree G1 with two dexterous hands and a single head camera. The six tasks range from short tabletop pick-and-place to sequences that chain walking, whole-body motion and grasping over up to four stages. All videos below show the policy running on its own.</p>
+    <p>We evaluate Z‑sight on a physical Unitree G1 equipped with two 7-DoF dexterous hands and a single egocentric head RGB camera. All compared policies are adapted on the same demonstrations and output 30-step chunks at 10 Hz to a shared 50 Hz SONIC whole-body controller. The six tasks range from short tabletop pick-and-place to multi-stage loco-manipulation combining bipedal walking, torso bending, appliance articulation, and object placement. All videos below show autonomous closed-loop rollouts.</p>
   </div>
 
   <figure class="fig">
@@ -152,41 +152,47 @@
   </figure>
 
   <div class="col">
-    <p>Each method was run for 10 trials per task from matched starting configurations. Z‑sight succeeds in 73.3% of trials overall, 20 points above the strongest baseline, and matches or beats every baseline on every task. The gap is widest on the four multi-stage tasks, where action-only policies often complete the first subgoal and then stall.</p>
+    <p>Across 10 trials per task from matched initial configurations, Z‑sight reaches 73.3% average success, outperforming the strongest baseline Fast-WAM (53.3%) by 20.0 points while matching or exceeding every baseline on every task. The advantage is most pronounced on the four multi-stage tasks, where action-only VLAs frequently stall after completing the initial subgoal.</p>
   </div>
 
   <figure class="fig">
     <div class="chart-scroll"><div class="chart" id="g1Chart"></div></div>
     <div class="legend" id="g1Legend"></div>
-    <figcaption>Results on the Unitree G1, 10 trials per task. Solid bars and numbers show success rate; the lighter bars behind them show progress, the share of stages completed in order. π<sub>0.5</sub>, GR00T N1.7 and Ψ<sub>0</sub> are VLAs. Fast-WAM is a video-based world action model.</figcaption>
+    <figcaption>Real-world results on the Unitree G1 over 10 trials per task. Solid bars and labels report full-task success rate, overlaid on lighter bars showing stage-weighted progress. π<sub>0.5</sub>, GR00T N1.7, and Ψ<sub>0</sub> are VLAs, and Fast-WAM is a video-based world action model.</figcaption>
   </figure>
 
   <div class="col" id="results">
     <h2>In simulation</h2>
-    <p>SIMPLE is a benchmark for whole-body humanoid loco-manipulation. On its 12 teleoperated tasks, averaged over three levels of randomization, Z‑sight reaches 81.9% success, 9.6 points above GR00T N1.7. It leads at every level, including the hardest one, where target positions are randomized (73.1%).</p>
+    <p>On the SIMPLE whole-body humanoid loco-manipulation benchmark, all methods are adapted on the same 17-task dataset and evaluated across three domain-randomization levels on the 12 teleoperation tasks. Z‑sight achieves 81.9% average success, outperforming GR00T N1.7 (72.3%), Fast-WAM (66.0%), and Ψ<sub>0</sub> (65.8%). It leads at every difficulty level, maintaining 73.1% success at L2 under randomized target positions.</p>
   </div>
 
   <figure class="fig">
     <div class="chart duo" id="simpleChart"></div>
     <div class="legend" id="simpleLegend"></div>
-    <figcaption>Results on SIMPLE. Left: success rate by difficulty level and on average, with error bars of one standard deviation over three evaluation passes. Right: success rate on each of the 12 teleoperated tasks; hover over a task to see the numbers.</figcaption>
+    <figcaption>Results on SIMPLE. Left: success rates by difficulty level and overall average, with error bars showing ±1 standard deviation across three evaluation passes. Right: per-task success rates across the 12 teleoperation tasks (hover to inspect values).</figcaption>
   </figure>
 
   <div class="col">
-    <p>The same model also transfers to tabletop arms. It reaches 97.7% on LIBERO and has the highest clean-condition score on the bimanual RoboTwin 2.0 benchmark (82.4%). Details are in the paper.</p>
-    <p>Predicting the future does not make the policy slow. One action chunk takes 110 ms on an RTX 4090, faster than π<sub>0.5</sub> (121 ms), Ψ<sub>0</sub> (150 ms) and Fast-WAM (156 ms), and covers three seconds of motion at 10 Hz. GR00T N1.7 is faster at 60 ms, with four denoising steps and no future prediction.</p>
+    <p>The same mid-trained model also transfers competitively to single-arm (LIBERO) and bimanual (RoboTwin 2.0) tabletop benchmarks, with full comparisons reported in the paper.</p>
+    <p>Retaining online foresight adds modest compute at deployment. On a single RTX 4090, Z‑sight generates a 30-step action chunk (3.0 s of execution at 10 Hz) in 109.5 ms, running faster than π<sub>0.5</sub>, Ψ<sub>0</sub>, and Fast-WAM even though Fast-WAM skips video generation at test time.</p>
+    <div class="tbl-wrap"><table id="latencyTbl"></table></div>
+    <p class="cap">In-process action-chunk latency on one RTX 4090 over 100 CUDA-synchronized calls (480×640 RGB).</p>
   </div>
 
   <div class="col" id="probe">
     <h2>Does the policy use its foresight?</h2>
-    <p>A model could learn to predict the future and then ignore it. To check, we kept the weights fixed and changed what the action expert reads from the foresight stream at test time.</p>
+    <p>A policy trained with an auxiliary prediction loss could still ignore its predicted stream at deployment. Holding model weights fixed, we intervene at test time on both the content of the foresight stream and its declared noise schedule σ.</p>
     <div class="tbl-wrap"><table id="probeTbl"></table></div>
-    <p class="cap">Success rate (%) with fixed weights. RoboTwin is evaluated under clean (C2C) and randomized (C2R) conditions.</p>
-    <p>If the prediction is replaced by noise and the stream is labelled as fully uncertain, the policy falls back on the current observation and keeps most of its performance. If the same noise is passed off as a normal prediction, success collapses. A valid prediction taken from a different episode, with the right statistics but the wrong scene, is just as damaging. The policy depends on both the content of the prediction and how certain it is declared to be.</p>
-    <p>It also matters where the future is predicted. We compared two alternatives trained from the same checkpoint. One keeps the foresight expert and joint denoising but predicts frozen DINOv2 features instead of the VLM's own tokens. The other, in the style of FLARE, drops the generated future altogether and only aligns policy features to DINOv2.</p>
+    <p class="cap">Closed-loop success rates (%) with fixed weights under test-time foresight interventions. RoboTwin 2.0 is evaluated under clean (C2C) and domain-randomized (C2R) conditions.</p>
+    <p>Injecting Gaussian noise while declaring the stream uncertain (σ = 1) preserves most of the policy's performance, because training with σ ≥ τ teaches the action expert to fall back on current observations when foresight is unreliable. Passing the same noise under the shared σ = τ schedule causes success to collapse, and feeding a valid prediction from another episode degrades control even further despite matching token statistics and the denoising schedule. Closed-loop control therefore relies on both declared uncertainty and scene-specific predicted content.</p>
+    <p>To verify that better future predictions directly improve sampled actions, we hold initial action noise fixed on held-out Unitree G1 trajectories and vary only the future tokens supplied to the action expert.</p>
+    <div class="tbl-wrap"><table id="mseTbl"></table></div>
+    <p class="cap">Normalized open-loop action-chunk MSE against held-out Unitree G1 demonstrations.</p>
+    <p>Substituting ground-truth future tokens lowers action MSE by 11.9% relative to the model's own prediction, whereas repeating clean present-frame tokens increases error by 28.3%.</p>
+    <p>Finally, we test whether alternative latent targets or extra model capacity explain the training gains, comparing controlled variants adapted from the same mid-trained checkpoint.</p>
     <div class="tbl-wrap"><table id="designTbl"></table></div>
-    <p class="cap">Success rate (%) for different ways of supervising the future.</p>
-    <p>Generating the future beats aligning to it, and generating it in the policy's own space beats generating it in a borrowed one. A further control keeps the foresight expert but switches off its prediction loss: SIMPLE Hard then drops from 73.1% to 25.0%, so the gain does not come from extra parameters.</p>
+    <p class="cap">Success rates (%) across future-supervision designs and training ablations from the shared mid-trained checkpoint.</p>
+    <p>Generating an explicit spatial future stream outperforms FLARE-style implicit feature alignment on the same DINOv2-B targets, and predicting in the policy's co-evolving native token space yields a further jump (+13.5 points on RoboTwin C2R). Keeping the full 3.18B architecture while disabling the future-prediction loss drops success to 25.0% on SIMPLE Hard and 11.6% on RoboTwin C2R, confirming that the gains come from continued predictive supervision rather than extra parameters.</p>
   </div>
 
   <div class="col" id="cite">
