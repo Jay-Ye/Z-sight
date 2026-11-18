@@ -108,7 +108,7 @@
         S('line', { x1: mx, x2: mx, y1: y(v - s), y2: y(v + s) }, eb);
         S('line', { x1: mx - 3, x2: mx + 3, y1: y(v + s), y2: y(v + s) }, eb);
         S('line', { x1: mx - 3, x2: mx + 3, y1: y(v - s), y2: y(v - s) }, eb);
-        if (k === 'z') S('text', { x: mx, y: y(v + s) - 5, class: 'val fade', 'text-anchor': 'middle' }, svg, v.toFixed(1));
+        S('text', { x: mx, y: y(v + s) - 4, class: 'val sm fade' + (k === 'z' ? ' strong' : ''), 'text-anchor': 'middle' }, svg, v.toFixed(1));
       });
     });
 
@@ -142,6 +142,32 @@
       }, rs);
       p.style.transformOrigin = `${cx}px ${cy}px`; p.style.transitionDelay = n * 140 + 'ms';
     });
+    // hover: one invisible wedge per task, with markers and a tooltip
+    const tip = $('#tip'), hover = S('g', { class: 'hover' }, rs);
+    const spoke = S('line', { x1: cx, y1: cy, class: 'spoke' }, hover);
+    const marks = keys.map(k => S('circle', { r: 4, fill: COL[k], class: 'mark' }, hover));
+    const hide = () => { hover.classList.remove('on'); tip.hidden = true; };
+    tasks.forEach((row, i) => {
+      const a0 = -Math.PI / 2 + (i - 0.5) * Math.PI / 6, a1 = a0 + Math.PI / 6, RR = R * 1.5;
+      const w = S('path', { d: `M${cx},${cy} L${cx + Math.cos(a0) * RR},${cy + Math.sin(a0) * RR} A${RR},${RR} 0 0 1 ${cx + Math.cos(a1) * RR},${cy + Math.sin(a1) * RR} Z`, class: 'wedge', tabindex: 0, 'aria-label': `${row[0].replace('|', '')}: ` + keys.map((k, n) => `${NAME[k]} ${row[n + 1]}`).join(', ') }, rs);
+      const show = ev => {
+        const [ex, ey] = pt(i, 100); spoke.setAttribute('x2', ex); spoke.setAttribute('y2', ey);
+        keys.forEach((k, n) => { const [mx, my] = pt(i, row[n + 1]); marks[n].setAttribute('cx', mx); marks[n].setAttribute('cy', my); });
+        hover.classList.add('on');
+        tip.innerHTML = `<b>${row[0].replace('|', '')}</b>` + keys.map((k, n) => [k, row[n + 1]]).sort((p, q) => q[1] - p[1])
+          .map(([k, v]) => `<div class="row"><span><i style="background:${COL[k]}"></i>${NAME[k]}</span><span>${v.toFixed(1)}</span></div>`).join('');
+        tip.hidden = false;
+        // follow the pointer when there is one, otherwise sit beside the axis end
+        const box = rs.getBoundingClientRect(), sc = box.width / RW, tw = tip.offsetWidth, th = tip.offsetHeight;
+        const hasPtr = ev && ev.clientX != null && ev.type !== 'focus';
+        const px = hasPtr ? ev.clientX : box.left + ex * sc, py = hasPtr ? ev.clientY : box.top + ey * sc;
+        tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, px + 16)) + 'px';
+        tip.style.top = Math.max(8, Math.min(innerHeight - th - 8, py + 16)) + 'px';
+      };
+      w.addEventListener('pointerenter', show); w.addEventListener('pointermove', show); w.addEventListener('focus', show); w.addEventListener('click', show);
+      w.addEventListener('pointerleave', hide); w.addEventListener('blur', hide);
+    });
+    addEventListener('scroll', hide, { passive: true });
     legend($('#simpleLegend'), keys);
     revealOnView(host);
   })();

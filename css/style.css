@@ -145,6 +145,18 @@ tr.ours td:first-child { font-weight: 600; }
 .chart .rlab { font-size: 11.5px; fill: var(--ink); }
 .chart .val { font-size: 11px; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
 .chart .val.on { fill: #fff; }
+.chart .val.sm { font-size: 9.5px; font-weight: 500; fill: #444; }
+.chart .val.sm.strong { font-weight: 700; fill: var(--ink); }
+.chart .wedge { fill: transparent; cursor: default; outline: none; }
+.chart .hover { opacity: 0; pointer-events: none; transition: opacity .12s; }
+.chart .hover.on { opacity: 1; }
+.chart .spoke { stroke: #555; stroke-width: 1.2; }
+.chart .mark { stroke: #fff; stroke-width: 1.5; }
+.tip { position: fixed; z-index: 80; pointer-events: none; background: #111; color: #fff; font-size: 13px; line-height: 1.55; padding: 9px 12px; border-radius: 6px; font-variant-numeric: tabular-nums; min-width: 150px; }
+.tip b { font-weight: 600; display: block; margin-bottom: 2px; }
+.tip .row { display: flex; justify-content: space-between; gap: 18px; }
+.tip .row span { display: inline-flex; align-items: center; gap: 6px; }
+.tip i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
 .chart .err line { stroke: #333; stroke-width: 1; }
 .chart .rise { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform .85s cubic-bezier(.2,.7,.2,1); }
 .chart .pop { transform: scale(0); transition: transform .9s cubic-bezier(.2,.7,.2,1); }
