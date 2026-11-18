@@ -45,13 +45,20 @@ svg.z { display: inline-block; height: 0.76em; width: 0.8em; fill: currentColor;
 .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; background: var(--stage); color: #fff; overflow: hidden; }
 .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,16,18,.55) 0%, rgba(6,16,18,0) 20%, rgba(6,16,18,.1) 34%, rgba(6,16,18,.9) 100%), linear-gradient(90deg, rgba(6,16,18,.6) 0%, rgba(6,16,18,0) 62%); }
-.hero-copy { position: relative; padding-bottom: 36px; }
+.hero-copy { position: relative; padding-bottom: 14px; }
 .hero h1 { font: 600 clamp(84px, 15.5vw, 232px)/0.82 var(--display); letter-spacing: -0.045em; display: flex; align-items: baseline; margin-left: -0.03em; }
 .hero h1 svg.z { height: 0.8em; width: 0.85em; margin-right: -0.01em; stroke-width: .3; }
 .hero-title { font: 500 clamp(20px, 2.5vw, 34px)/1.2 var(--display); letter-spacing: -0.015em; margin-top: 26px; max-width: 24ch; }
 .hero-line { margin-top: 14px; max-width: 52ch; color: rgba(255,255,255,.82); font-size: 17px; line-height: 1.6; }
 .hero-line b { color: #fff; font-weight: 600; margin-right: 6px; }
 .hero-foot { position: relative; display: grid; gap: 12px; padding: 0 0 20px; font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.72); }
+
+.hero-segs { display: flex; gap: 8px; margin-top: 22px; max-width: 560px; }
+.seg-btn { min-width: 0; background: none; border: 0; padding: 8px 0; cursor: pointer; }
+.seg-btn i { display: block; height: 3px; border-radius: 2px; background: rgba(255,255,255,.32); overflow: hidden; }
+.seg-btn i b { display: block; height: 100%; width: 0; background: #fff; }
+.seg-btn:hover i { background: rgba(255,255,255,.55); }
+.seg-btn:focus-visible { outline-color: #fff; }
 
 /* article */
 .post { padding: 64px 0 96px; }

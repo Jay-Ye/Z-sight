@@ -9,6 +9,21 @@
   const heroVideo = $('#heroVideo');
   if (reduced) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
 
+  // hero chapters: one bar per task, [label, seconds in the cut]
+  const segHost = $('#heroSegs'); let acc = 0;
+  const segs = [['Chair', 13 / 3], ['Trash', 13], ['Book', 29 / 3], ['Fruit', 22]].map(([label, d]) => {
+    const b = el('button', 'seg-btn', '<i><b></b></i>'), s = { b, bar: null, t0: acc, d };
+    b.setAttribute('aria-label', `Jump to the ${label} task`);
+    s.bar = b.querySelector('b'); b.style.flex = `${d} 1 0`; acc += d;
+    b.addEventListener('click', () => { heroVideo.currentTime = s.t0 + 0.01; heroVideo.play().catch(() => {}); });
+    segHost.append(b); return s;
+  });
+  (function tick() {
+    const t = heroVideo.currentTime;
+    segs.forEach(s => { s.bar.style.width = Math.max(0, Math.min(1, (t - s.t0) / s.d)) * 100 + '%'; });
+    requestAnimationFrame(tick);
+  })();
+
   /* ---------- names ---------- */
   const Z = '<span class="nw"><svg class="z"><use href="#zglyph"/></svg>-sight</span>';
   const FW = 'Fast-WAM', PSI = 'Ψ<sub>0</sub>', GR = 'GR00T N1.7', PI = 'π<sub>0.5</sub>';
@@ -204,7 +219,7 @@
         const bar = S('rect', { x, y: y(sr), width: w, height: Math.max(0, y(0) - y(sr)), fill: COL[k], rx: 2, class: 'rise' }, svg);
         bar.style.transitionDelay = d + 'ms';
         S('title', {}, bar, `${NAME[k]}, ${task}: ${+sr.toFixed(1)}% success, ${+prog.toFixed(1)}% progress`);
-        const inside = sr >= 14;
+        const inside = sr > 0;
         S('text', { x: x + w / 2, y: inside ? y(sr) + 13 : y(sr) - 4, class: 'val fade' + (inside ? ' on' : ''), 'text-anchor': 'middle' }, svg, +sr.toFixed(1));
       });
     });
