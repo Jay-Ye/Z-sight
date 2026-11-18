@@ -39,6 +39,17 @@
     requestAnimationFrame(tick);
   })();
 
+  // side rail: shown once the hero is scrolled past, marks the section in view
+  const rail = $('#rail'), railLinks = [...rail.querySelectorAll('a')];
+  const railTargets = railLinks.map(l => $(l.getAttribute('href')));
+  const syncRail = () => {
+    rail.classList.toggle('show', scrollY > innerHeight * 0.85);
+    let cur = 0;
+    railTargets.forEach((t, i) => { if (t.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
+    railLinks.forEach((l, i) => l.classList.toggle('on', i === cur));
+  };
+  addEventListener('scroll', syncRail, { passive: true }); addEventListener('resize', syncRail); syncRail();
+
   /* ---------- names ---------- */
   const Z = '<span class="nw"><svg class="z"><use href="#zglyph"/></svg>-sight</span>';
 
