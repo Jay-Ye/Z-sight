@@ -44,10 +44,9 @@
   <div class="hero-copy wrap">
     <h1 aria-label="Z-sight"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span aria-hidden="true">-sight</span></h1>
     <p class="hero-title">Unifying Vision-Language-Action and Latent World Modeling</p>
-    <p class="hero-line"><b>TL;DR</b> A VLA that also predicts the future in its VLM's own visual tokens, and denoises it together with the action.</p>
+    <p class="hero-line"><b>TL;DR</b> A robot foundation model that predicts future spatial tokens in its VLM's own co-evolving visual space, and denoises them jointly with continuous actions.</p>
   </div>
   <div class="hero-foot wrap">
-    <div class="hero-segs" id="heroSegs" aria-label="Jump to a task in the video"></div>
     <div class="hero-meta">
       <span>Autonomous, 3× speed</span>
     </div>
@@ -57,7 +56,7 @@
 <article class="post" id="idea">
 
   <header class="col byline">
-    <p class="authors">Junjie Ye<sup>1,2,*</sup>, Yiqi Zhao<sup>2,*</sup>, Muchen Xu<sup>2,*</sup>, Celina Shiyu Wang<sup>2</sup>, Hao Dong<sup>2</sup>, Ruohai Ge<sup>2</sup>, Rong Xue<sup>2</sup>, Benjamin J Kolligs<sup>1</sup>, Aditya Dutt<sup>1</sup>, Sasanka Nagavalli<sup>1</sup>, Nassim A. Samad<sup>1</sup>, Gaurav S. Sukhatme<sup>2</sup>, Jyotirmoy V. Deshmukh<sup>2</sup>, Yue Wang<sup>2,†</sup>, Yuliang Guo<sup>1,†</sup></p>
+    <p class="authors"><a href="https://junjieye.com" rel="noopener">Junjie Ye</a><sup>1,2,*</sup>, <a href="https://zhaoy37.github.io" rel="noopener">Yiqi Zhao</a><sup>2,*</sup>, Muchen Xu<sup>2,*</sup>, Celina Shiyu Wang<sup>2</sup>, Hao Dong<sup>2</sup>, <a href="https://gelev97.github.io" rel="noopener">Ruohai Ge</a><sup>2</sup>, <a href="https://rongxuezoe.github.io" rel="noopener">Rong Xue</a><sup>2</sup>, <a href="https://personal-site-abc.pages.dev" rel="noopener">Benjamin J Kolligs</a><sup>1</sup>, Aditya Dutt<sup>1</sup>, Sasanka Nagavalli<sup>1</sup>, Nassim A. Samad<sup>1</sup>, <a href="http://robotics.usc.edu/~gaurav/" rel="noopener">Gaurav S. Sukhatme</a><sup>2</sup>, <a href="https://jdeshmukh.github.io" rel="noopener">Jyotirmoy V. Deshmukh</a><sup>2</sup>, <a href="https://yuewang.xyz" rel="noopener">Yue Wang</a><sup>2,†</sup>, <a href="https://yuliangguo.github.io" rel="noopener">Yuliang Guo</a><sup>1,†</sup></p>
     <p class="affils"><sup>1</sup><a href="https://mavenrobotics.ai" rel="noopener">Maven Robotics</a> &nbsp; <sup>2</sup><a href="https://www.usc.edu" rel="noopener">University of Southern California</a> &nbsp; <sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Equal advising</p>
     <p class="links"><a href="assets/paper/zsight.pdf">Paper</a><a href="https://github.com/Jay-Ye/Z-sight" rel="noopener">Code</a><a href="#cite">BibTeX</a></p>
   </header>
@@ -153,15 +152,26 @@
 
   <div class="col">
     <p>Each method was run for 10 trials per task from matched starting configurations. Z‑sight succeeds in 73.3% of trials overall, 20 points above the strongest baseline, and matches or beats every baseline on every task. The gap is widest on the four multi-stage tasks, where action-only policies often complete the first subgoal and then stall.</p>
-    <div class="tbl-wrap"><table id="g1Tbl"></table></div>
-    <p class="cap">Success rate (%) on the Unitree G1, 10 trials per task. π<sub>0.5</sub>, GR00T N1.7 and Ψ<sub>0</sub> are VLAs. Fast-WAM is a video-based world action model.</p>
   </div>
+
+  <figure class="fig">
+    <div class="chart-scroll"><div class="chart" id="g1Chart"></div></div>
+    <div class="legend" id="g1Legend"></div>
+    <figcaption>Results on the Unitree G1, 10 trials per task. Solid bars and numbers show success rate; the lighter bars behind them show progress, the share of stages completed in order. π<sub>0.5</sub>, GR00T N1.7 and Ψ<sub>0</sub> are VLAs. Fast-WAM is a video-based world action model.</figcaption>
+  </figure>
 
   <div class="col" id="results">
     <h2>In simulation</h2>
     <p>SIMPLE is a benchmark for whole-body humanoid loco-manipulation. On its 12 teleoperated tasks, averaged over three levels of randomization, Z‑sight reaches 81.9% success, 9.6 points above GR00T N1.7. It leads at every level, including the hardest one, where target positions are randomized (73.1%).</p>
-    <div class="bars" id="simpleAvg"></div>
-    <p class="cap">Success rate on SIMPLE, mean of three evaluation passes.</p>
+  </div>
+
+  <figure class="fig">
+    <div class="chart duo" id="simpleChart"></div>
+    <div class="legend" id="simpleLegend"></div>
+    <figcaption>Results on SIMPLE. Left: success rate by difficulty level and on average, with error bars of one standard deviation over three evaluation passes. Right: success rate on each of the 12 teleoperated tasks.</figcaption>
+  </figure>
+
+  <div class="col">
     <p>The same model also transfers to tabletop arms. It reaches 97.7% on LIBERO and has the highest clean-condition score on the bimanual RoboTwin 2.0 benchmark (82.4%). Details are in the paper.</p>
     <p>Predicting the future does not make the policy slow. One action chunk takes 110 ms on an RTX 4090, faster than π<sub>0.5</sub> (121 ms), Ψ<sub>0</sub> (150 ms) and Fast-WAM (156 ms), and covers three seconds of motion at 10 Hz. GR00T N1.7 is faster at 60 ms, with four denoising steps and no future prediction.</p>
   </div>
@@ -172,7 +182,10 @@
     <div class="tbl-wrap"><table id="probeTbl"></table></div>
     <p class="cap">Success rate (%) with fixed weights. RoboTwin is evaluated under clean (C2C) and randomized (C2R) conditions.</p>
     <p>If the prediction is replaced by noise and the stream is labelled as fully uncertain, the policy falls back on the current observation and keeps most of its performance. If the same noise is passed off as a normal prediction, success collapses. A valid prediction taken from a different episode, with the right statistics but the wrong scene, is just as damaging. The policy depends on both the content of the prediction and how certain it is declared to be.</p>
-    <p>Two controls on training point the same way. Keeping the foresight expert but switching off its prediction loss drops SIMPLE Hard from 73.1% to 25.0%, so the gain is not from extra parameters. Replacing the co-evolving native targets with frozen DINOv2 features lowers RoboTwin under randomization from 40.1% to 26.6%.</p>
+    <p>It also matters where the future is predicted. We compared two alternatives trained from the same checkpoint. One keeps the foresight expert and joint denoising but predicts frozen DINOv2 features instead of the VLM's own tokens. The other, in the style of FLARE, drops the generated future altogether and only aligns policy features to DINOv2.</p>
+    <div class="tbl-wrap"><table id="designTbl"></table></div>
+    <p class="cap">Success rate (%) for different ways of supervising the future.</p>
+    <p>Generating the future beats aligning to it, and generating it in the policy's own space beats generating it in a borrowed one. A further control keeps the foresight expert but switches off its prediction loss: SIMPLE Hard then drops from 73.1% to 25.0%, so the gain does not come from extra parameters.</p>
   </div>
 
   <div class="col" id="cite">

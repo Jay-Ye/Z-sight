@@ -9,25 +9,6 @@
   const heroVideo = $('#heroVideo');
   if (reduced) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
 
-  // hero chapters: [label, seconds in the cut]
-  const SEGS = [['Chair', 13 / 3], ['Trash', 13], ['Book', 29 / 3], ['Fruit', 22]];
-  const segHost = $('#heroSegs'); let acc = 0;
-  const segs = SEGS.map(([label, d]) => {
-    const b = el('button', 'seg-btn', `<i><b></b></i><span>${label}</span>`), s = { b, bar: null, t0: acc, d };
-    s.bar = b.querySelector('b'); b.style.flex = `${d} 1 0`; acc += d;
-    b.addEventListener('click', () => { heroVideo.currentTime = s.t0 + 0.01; heroVideo.play().catch(() => {}); paintSegs(); });
-    segHost.append(b); return s;
-  });
-  function paintSegs() {
-    const t = heroVideo.currentTime;
-    segs.forEach(s => {
-      const p = Math.max(0, Math.min(1, (t - s.t0) / s.d));
-      s.bar.style.width = p * 100 + '%';
-      s.b.classList.toggle('on', t >= s.t0 && t < s.t0 + s.d);
-    });
-  }
-  (function tick() { paintSegs(); requestAnimationFrame(tick); })();
-
   /* ---------- names ---------- */
   const Z = '<span class="nw"><svg class="z"><use href="#zglyph"/></svg>-sight</span>';
   const FW = 'Fast-WAM', PSI = 'Ψ<sub>0</sub>', GR = 'GR00T N1.7', PI = 'π<sub>0.5</sub>';
@@ -67,10 +48,6 @@
         return `<td${v === best[c - 1] ? ' class="best"' : ''}>${v.toFixed(d)}</td>`;
       }).join('') + '</tr>').join('') + '</tbody>';
   }
-  table($('#g1Tbl'), ['Method', 'Dog', 'Puffs', 'Chair', 'Book', 'Trash', 'Fruit', 'Average'], [
-    [Z, 90, 60, 90, 60, 70, 70, 73.3], [FW, 60, 60, 60, 50, 40, 50, 53.3], [PSI, 70, 50, 60, 30, 20, 10, 40.0],
-    [GR, 90, 30, 30, 10, 30, 30, 36.7], [PI, 70, 50, 40, 0, 0, 0, 26.7]
-  ], 0, [0, 0, 0, 0, 0, 0, 1]);
   table($('#probeTbl'), ['What the action expert reads', 'Declared as', 'SIMPLE Hard', 'C2C', 'C2R'], [
     ['The model’s own prediction', 'prediction', 73.1, 82.4, 40.1],
     ['Gaussian noise', 'pure noise', 61.7, 79.0, 33.9],
@@ -80,20 +57,134 @@
     ['Nothing (attention blocked)', 'prediction', 7.5, 5.8, 1.8]
   ], 0);
 
-  /* ---------- SIMPLE bars ---------- */
-  const sAvg = $('#simpleAvg');
-  [[Z, 81.9, 1], [GR, 72.3], [FW, 66.0], [PSI, 65.8]].forEach(([name, v, ours]) => {
-    const row = el('div', 'bar' + (ours ? ' ours' : ''));
-    row.append(el('span', 'name', name));
-    const track = el('div', 'track'), f = el('i', 'fill'); f.dataset.w = v; track.append(f); row.append(track);
-    row.append(el('span', 'val', v.toFixed(1) + '%'));
-    sAvg.append(row);
+  table($('#designTbl'), ['Future supervision', 'SIMPLE Hard', 'C2C', 'C2R'], [
+    [Z + ': generate the VLM’s own tokens', 73.1, 82.4, 40.1],
+    ['Generate frozen DINOv2-B features', 70.8, 76.7, 26.6],
+    ['Align to DINOv2-B features, FLARE-style', 67.5, 74.6, 20.9]
+  ], 0);
+
+  /* ---------- charts (paper Figs. 5 and 7) ---------- */
+  const COL = { z: '#e0525c', gr: '#6c9fbd', fw: '#65aa94', psi: '#daa65c', pi: '#a78aba' };
+  const NAME = { z: 'Z‑sight', gr: 'GR00T N1.7', fw: 'Fast‑WAM', psi: 'Ψ₀', pi: 'π₀.₅' };
+  const NS = 'http://www.w3.org/2000/svg';
+  const S = (tag, attrs, parent, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    if (parent) parent.append(n);
+    return n;
+  };
+  const legend = (host, keys, extra = '') => {
+    host.innerHTML = keys.map(k => `<span><i style="background:${COL[k]}"></i>${NAME[k]}</span>`).join('') + extra;
+  };
+  const revealOnView = host => new IntersectionObserver((es, io) => es.forEach(e => {
+    if (e.isIntersecting) { host.classList.add('in'); io.disconnect(); }
+  }), { threshold: 0.3 }).observe(host);
+  const yAxis = (svg, x0, x1, y, ticks) => ticks.forEach(t => {
+    S('line', { x1: x0, x2: x1, y1: y(t), y2: y(t), class: t ? 'grid' : 'axis' }, svg);
+    S('text', { x: x0 - 8, y: y(t) + 4, class: 'tick', 'text-anchor': 'end' }, svg, t);
   });
-  new IntersectionObserver((es, io) => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    requestAnimationFrame(() => requestAnimationFrame(() => sAvg.querySelectorAll('[data-w]').forEach(n => { n.style.width = n.dataset.w + '%'; })));
-    io.disconnect();
-  }), { threshold: 0.3 }).observe(sAvg);
+
+  // SIMPLE: [L0, L1, L2, Average] mean and std over three passes
+  (() => {
+    const host = $('#simpleChart'), keys = ['z', 'gr', 'fw', 'psi'];
+    const mean = { z: [86.7, 85.8, 73.1, 81.9], gr: [78.1, 71.9, 66.9, 72.3], fw: [75.0, 71.4, 51.7, 66.0], psi: [72.2, 68.3, 56.9, 65.8] };
+    const std = { z: [4.6, 3.0, 1.0, 2.5], gr: [0.5, 1.0, 1.9, 0.4], fw: [0.8, 2.7, 1.4, 0.6], psi: [2.1, 4.6, 2.1, 0.7] };
+    const W = 520, H = 340, l = 44, r = 8, t = 16, b = 36;
+    const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'SIMPLE success rate by difficulty level for four methods' }, host);
+    const y = v => t + (H - t - b) * (1 - v / 100);
+    yAxis(svg, l, W - r, y, [0, 20, 40, 60, 80, 100]);
+    S('text', { x: 12, y: (t + H - b) / 2, class: 'tick', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(t + H - b) / 2})` }, svg, 'Success rate (%)');
+    const gw = (W - l - r) / 4, bw = gw * 0.19;
+    ['L0', 'L1', 'L2', 'Average'].forEach((lab, g) => {
+      const cx = l + gw * (g + 0.5);
+      S('text', { x: cx, y: H - 12, class: 'xlab' + (g === 3 ? ' strong' : ''), 'text-anchor': 'middle' }, svg, lab);
+      keys.forEach((k, i) => {
+        const v = mean[k][g], s = std[k][g], x = cx + (i - 2) * bw * 1.06 + bw * 0.03, d = g * 90 + i * 45;
+        const bar = S('rect', { x, y: y(v), width: bw, height: y(0) - y(v), fill: COL[k], rx: 2, class: 'rise' }, svg);
+        bar.style.transitionDelay = d + 'ms';
+        S('title', {}, bar, `${NAME[k]}, ${lab}: ${v.toFixed(1)} ± ${s.toFixed(1)}`);
+        const eb = S('g', { class: 'fade err' }, svg), mx = x + bw / 2;
+        S('line', { x1: mx, x2: mx, y1: y(v - s), y2: y(v + s) }, eb);
+        S('line', { x1: mx - 3, x2: mx + 3, y1: y(v + s), y2: y(v + s) }, eb);
+        S('line', { x1: mx - 3, x2: mx + 3, y1: y(v - s), y2: y(v - s) }, eb);
+        if (k === 'z') S('text', { x: mx, y: y(v + s) - 5, class: 'val fade', 'text-anchor': 'middle' }, svg, v.toFixed(1));
+      });
+    });
+
+    // radar, tasks clockwise from the top, columns: Z-sight, GR00T N1.7, Fast-WAM, Psi0
+    const tasks = [
+      ['Bend|Handover', 78.9, 83.3, 85.6, 66.7], ['BendPick|AndPlace', 72.2, 66.7, 40.0, 52.2], ['BendPick', 87.8, 85.6, 75.6, 72.2],
+      ['CloseDoor', 98.9, 95.6, 97.8, 98.9], ['Handover', 94.4, 64.4, 94.4, 71.1], ['LocomotionPick|BetweenTables', 84.4, 53.3, 70.0, 73.3],
+      ['PickAndPlace|AndHugContainer', 53.3, 37.8, 32.2, 38.9], ['OpenOven', 84.4, 83.3, 63.3, 67.8], ['OpenTrash|Can', 84.4, 76.7, 72.2, 48.9],
+      ['OpenFaucet', 71.1, 58.9, 10.0, 53.3], ['PushOffice|Chair', 78.9, 70.0, 63.3, 68.9], ['XMove|Pick', 93.3, 92.2, 87.8, 77.8]
+    ];
+    const RW = 520, RH = 340, cx = 260, cy = 172, R = 118;
+    const rs = S('svg', { viewBox: `0 0 ${RW} ${RH}`, role: 'img', 'aria-label': 'SIMPLE success rate on each of 12 tasks for four methods' }, host);
+    const pt = (i, v) => { const a = -Math.PI / 2 + i * Math.PI / 6; return [cx + Math.cos(a) * R * v / 100, cy + Math.sin(a) * R * v / 100]; };
+    [20, 40, 60, 80, 100].forEach(v => {
+      S('circle', { cx, cy, r: R * v / 100, class: 'grid ring' }, rs);
+      if (v < 100) S('text', { x: cx + R * v / 100, y: cy - 4, class: 'tick', 'text-anchor': 'middle' }, rs, v);
+    });
+    tasks.forEach((row, i) => {
+      const [x, yy] = pt(i, 100); S('line', { x1: cx, y1: cy, x2: x, y2: yy, class: 'grid' }, rs);
+      const [lx, ly] = pt(i, 111), c = Math.cos(-Math.PI / 2 + i * Math.PI / 6);
+      const lines = row[0].split('|'), anchor = Math.abs(c) < 0.01 ? 'middle' : c > 0 ? 'start' : 'end';
+      const base = ly + 4 - (lines.length - 1) * 6.5 + (i === 0 ? -6 : i === 6 ? 8 : 0);
+      const tx = S('text', { x: lx, y: base, class: 'rlab', 'text-anchor': anchor }, rs);
+      lines.forEach((ln, n) => S('tspan', { x: lx, dy: n ? 13 : 0 }, tx, ln));
+    });
+    ['psi', 'fw', 'gr', 'z'].forEach((k, n) => {
+      const col = { z: 1, gr: 2, fw: 3, psi: 4 }[k];
+      const p = S('polygon', {
+        points: tasks.map((row, i) => pt(i, row[col]).map(q => q.toFixed(1)).join(',')).join(' '),
+        fill: COL[k], 'fill-opacity': k === 'z' ? 0.13 : 0.03, stroke: COL[k], 'stroke-width': k === 'z' ? 2.4 : 1.4, 'stroke-linejoin': 'round', class: 'pop'
+      }, rs);
+      p.style.transformOrigin = `${cx}px ${cy}px`; p.style.transitionDelay = n * 140 + 'ms';
+    });
+    legend($('#simpleLegend'), keys);
+    revealOnView(host);
+  })();
+
+  // Unitree G1: trial counts (out of 10) by number of completed stages
+  (() => {
+    const host = $('#g1Chart'), keys = ['z', 'gr', 'fw', 'psi', 'pi'];
+    const counts = {
+      Dog: { z: [0, 1, 9], fw: [3, 1, 6], pi: [3, 0, 7], gr: [1, 0, 9], psi: [2, 1, 7] },
+      Puffs: { z: [2, 2, 6], fw: [0, 4, 6], pi: [2, 3, 5], gr: [4, 3, 3], psi: [3, 2, 5] },
+      Chair: { z: [1, 0, 9], fw: [4, 0, 6], pi: [6, 0, 4], gr: [5, 2, 3], psi: [4, 0, 6] },
+      Book: { z: [1, 3, 6], fw: [2, 3, 5], pi: [9, 1, 0], gr: [4, 5, 1], psi: [4, 3, 3] },
+      Trash: { z: [0, 1, 1, 1, 7], fw: [2, 1, 2, 1, 4], pi: [9, 0, 1, 0, 0], gr: [2, 3, 2, 0, 3], psi: [2, 2, 4, 0, 2] },
+      Fruit: { z: [1, 2, 0, 0, 7], fw: [4, 1, 0, 0, 5], pi: [9, 1, 0, 0, 0], gr: [4, 3, 0, 0, 3], psi: [4, 5, 0, 0, 1] }
+    };
+    const score = c => { const n = c.length - 1; return [c[n] * 10, c.reduce((s, k, i) => s + k * i / n, 0) * 10]; };
+    const panels = Object.entries(counts).map(([task, m]) => [task, Object.fromEntries(keys.map(k => [k, score(m[k])]))]);
+    panels.push(['Average', Object.fromEntries(keys.map(k => [k, [0, 1].map(q => panels.reduce((s, p) => s + p[1][k][q], 0) / 6)]))]);
+    const W = 1040, H = 330, l = 44, r = 4, t = 16, b = 40;
+    const svg = S('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Success rate and progress on six Unitree G1 tasks for five methods' }, host);
+    const y = v => t + (H - t - b) * (1 - v / 100);
+    yAxis(svg, l, W - r, y, [0, 20, 40, 60, 80, 100]);
+    S('text', { x: 12, y: (t + H - b) / 2, class: 'tick', 'text-anchor': 'middle', transform: `rotate(-90 12 ${(t + H - b) / 2})` }, svg, 'Success / progress (%)');
+    const pw = (W - l - r) / 7, pad = 9, bw = (pw - 2 * pad) / 5;
+    panels.forEach(([task, m], g) => {
+      const x0 = l + pw * g;
+      S('text', { x: x0 + pw / 2, y: H - 14, class: 'xlab' + (g === 6 ? ' strong' : ''), 'text-anchor': 'middle' }, svg, task);
+      keys.forEach((k, i) => {
+        const [sr, prog] = m[k], x = x0 + pad + i * bw + 1.5, w = bw - 3, d = g * 70 + i * 35;
+        if (prog > sr) {
+          const pb = S('rect', { x, y: y(prog), width: w, height: y(0) - y(prog), fill: COL[k], 'fill-opacity': 0.24, stroke: COL[k], 'stroke-width': 1, rx: 2, class: 'rise' }, svg);
+          pb.style.transitionDelay = d + 'ms';
+        }
+        const bar = S('rect', { x, y: y(sr), width: w, height: Math.max(0, y(0) - y(sr)), fill: COL[k], rx: 2, class: 'rise' }, svg);
+        bar.style.transitionDelay = d + 'ms';
+        S('title', {}, bar, `${NAME[k]}, ${task}: ${+sr.toFixed(1)}% success, ${+prog.toFixed(1)}% progress`);
+        const inside = sr >= 14;
+        S('text', { x: x + w / 2, y: inside ? y(sr) + 13 : y(Math.max(sr, prog)) - 4, class: 'val fade' + (inside ? ' on' : ''), 'text-anchor': 'middle' }, svg, +sr.toFixed(1));
+      });
+    });
+    legend($('#g1Legend'), keys, '<span class="sep"></span><span><i class="solid"></i>Success rate</span><span><i class="light"></i>Progress</span>');
+    revealOnView(host);
+  })();
 
   /* ---------- token grids ---------- */
   const GW = 16, GH = 12;
