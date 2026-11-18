@@ -58,9 +58,9 @@
   const VIDEOS = ['Push the chair under the table.', 'Put the book on the shelf.', 'Throw the trash into the bin.', 'Put the fruit bowl in the fridge.', 'Put the plush dog into the bin.', 'Put the puffs into the drawer.']
     .map((c, i) => [['chair', 'book', 'trash', 'fruit', 'dog', 'puffs'][i], c, 'autonomous, 1× speed']);
   const SIM_VIDEOS = [
-    ['sim_bendhandover', 'BendHandover', 'simulation, L2'], ['sim_locopick', 'LocomotionPickBetweenTables', 'simulation, L2'],
-    ['sim_openoven', 'OpenOven', 'simulation, L1'], ['sim_opentrash', 'OpenTrashCan', 'simulation, L2'],
-    ['sim_hug', 'PickAndPlaceAndHugContainer', 'simulation, L1'], ['sim_pushchair', 'PushOfficeChair', 'simulation, L0']
+    ['sim_bendhandover', 'BendHandover', 'simulation, 1× speed'], ['sim_locopick', 'LocomotionPickBetweenTables', 'simulation, 1× speed'],
+    ['sim_openoven', 'OpenOven', 'simulation, 1× speed'], ['sim_opentrash', 'OpenTrashCan', 'simulation, 1× speed'],
+    ['sim_hug', 'PickAndPlaceAndHugContainer', 'simulation, 1× speed'], ['sim_pushchair', 'PushOfficeChair', 'simulation, 1× speed']
   ];
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const ICON = {
