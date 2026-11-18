@@ -12,6 +12,25 @@
 
   const heroVideo = $('#heroVideo'), heroToggle = $('#heroToggle');
   if (reduced) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); heroToggle.textContent = 'Play video'; }
+  // hero chapters: [label, seconds in the cut]
+  const SEGS = [['Push the chair in', 8], ['Shelve the book', 29 / 3], ['Throw away the trash', 13], ['Put the fruit in the fridge', 22]];
+  const segHost = $('#heroSegs'); let acc = 0;
+  const segs = SEGS.map(([label, d]) => {
+    const b = el('button', 'seg-btn', `<i><b></b></i><span>${label}</span>`), s = { b, bar: null, t0: acc, d };
+    s.bar = b.querySelector('b'); b.style.flex = `${d} 1 0`; acc += d;
+    b.addEventListener('click', () => { heroVideo.currentTime = s.t0 + 0.01; paintSegs(); });
+    segHost.append(b); return s;
+  });
+  function paintSegs() {
+    const t = heroVideo.currentTime;
+    segs.forEach(s => {
+      const p = Math.max(0, Math.min(1, (t - s.t0) / s.d));
+      s.bar.style.width = p * 100 + '%';
+      s.b.classList.toggle('on', t >= s.t0 && t < s.t0 + s.d);
+    });
+  }
+  (function tick() { paintSegs(); requestAnimationFrame(tick); })();
+
   heroToggle.addEventListener('click', () => {
     if (heroVideo.paused) { heroVideo.play(); heroToggle.textContent = 'Pause video'; }
     else { heroVideo.pause(); heroToggle.textContent = 'Play video'; }

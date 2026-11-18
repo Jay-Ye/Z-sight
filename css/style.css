@@ -78,7 +78,15 @@ sub { font-size: .68em; vertical-align: baseline; position: relative; top: .32em
 .btn.ghost:hover { border-color: #fff; background: rgba(255,255,255,.12); }
 .btn.ghost.dark { border-color: var(--ink-3); color: var(--ink); }
 .btn.ghost.dark:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
-.hero-foot { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0 22px; border-top: 1px solid rgba(255,255,255,.2); font-size: 14px; color: rgba(255,255,255,.72); }
+.hero-foot { position: relative; display: grid; gap: 12px; padding: 0 0 20px; font-size: 14px; color: rgba(255,255,255,.72); }
+.hero-segs { display: flex; gap: 6px; }
+.seg-btn { min-width: 0; background: none; border: 0; padding: 0 0 2px; text-align: left; color: rgba(255,255,255,.6); font-size: 14px; display: grid; gap: 8px; }
+.seg-btn i { display: block; height: 3px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+.seg-btn i b { display: block; height: 100%; width: 0; background: #fff; }
+.seg-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg-btn:hover, .seg-btn.on { color: #fff; }
+.seg-btn.on span { font-weight: 500; }
+.hero-meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .hero-toggle { background: none; border: 0; padding: 4px 0; font-size: 14px; color: rgba(255,255,255,.72); text-decoration: underline; text-underline-offset: 3px; }
 .hero-toggle:hover { color: #fff; }
 
@@ -319,7 +327,7 @@ td small { display: block; color: var(--ink-3); font-size: 12.5px; font-weight: 
   .nav { padding-inline: 16px; gap: 14px; }
   .nav nav { display: none; }
   .nav-cta { margin-left: auto; }
-  .hero-foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .seg-btn span { font-size: 12.5px; }
   .authors { font-size: 16px; gap: 2px 16px; }
   .card { padding: 22px 18px; }
   .drow { grid-template-columns: 118px 1fr 40px; }
