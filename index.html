@@ -147,8 +147,12 @@
     <p>We evaluate Z‑sight on a physical Unitree G1 equipped with two 7-DoF dexterous hands and a single egocentric head RGB camera. All compared policies are adapted on the same demonstrations and output 30-step chunks at 10 Hz to a shared 50 Hz SONIC whole-body controller. The six tasks range from short tabletop pick-and-place to multi-stage loco-manipulation combining bipedal walking, torso bending, appliance articulation, and object placement. All videos below show autonomous closed-loop rollouts.</p>
   </div>
 
-  <figure class="fig">
-    <div class="vgrid" id="vgrid"></div>
+  <figure class="fig bleed">
+    <div class="vrow" id="vrow"></div>
+    <div class="vnav">
+      <button id="vPrev" aria-label="Previous videos"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+      <button id="vNext" aria-label="Next videos"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+    </div>
   </figure>
 
   <div class="col">

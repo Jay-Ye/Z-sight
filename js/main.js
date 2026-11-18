@@ -51,24 +51,67 @@
     ['dog', 'Put the plush dog into the bin.', '1× speed'],
     ['puffs', 'Put the puffs into the drawer.', '1× speed']
   ];
-  const vgrid = $('#vgrid');
+  const vrow = $('#vrow');
+  const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const ICON = {
+    play: '<svg viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13 8z"/></svg>',
+    pause: '<svg viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg>',
+    full: '<svg viewBox="0 0 16 16" class="line"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>'
+  };
   const vio = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
     if (e.isIntersecting) v.dataset.visible = '1'; else delete v.dataset.visible;
     if (e.isIntersecting && !reduced && !v.dataset.userPaused) v.play().catch(() => {}); else v.pause();
-  }), { threshold: 0.5 });
+  }), { threshold: 0.6 });
   VIDEOS.forEach(([id, instr, speed]) => {
-    const f = el('figure');
-    const v = el('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+    const f = el('figure'), wrap = el('div', 'vwrap');
+    const v = el('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
     ['webkit-playsinline', 'x5-playsinline'].forEach(k => v.setAttribute(k, '')); v.setAttribute('x5-video-player-type', 'h5-page'); v.setAttribute('muted', '');
     v.poster = `assets/img/${id}.jpg`; v.src = `assets/video/${id}.mp4`;
-    v.setAttribute('aria-label', `Robot video: ${instr} Click to play or pause.`); v.tabIndex = 0;
+    v.setAttribute('aria-label', `Robot video: ${instr}`);
+    const badge = el('span', 'vbadge', `autonomous${speed ? ', ' + speed : ''}`);
+    const ctl = el('div', 'vctl');
+    const bPlay = el('button', 'vbtn', ICON.play); bPlay.type = 'button'; bPlay.setAttribute('aria-label', 'Play');
+    const cur = el('span', 'vtime', '0:00'), dur = el('span', 'vtime', '0:00');
+    const seek = el('input'); seek.type = 'range'; seek.min = 0; seek.max = 1000; seek.step = 1; seek.value = 0; seek.setAttribute('aria-label', 'Seek');
+    const bFull = el('button', 'vbtn ghost', ICON.full); bFull.type = 'button'; bFull.setAttribute('aria-label', 'Full screen');
+    ctl.append(bPlay, cur, seek, dur, bFull);
+
     const toggle = () => { if (v.paused) { delete v.dataset.userPaused; v.play().catch(() => {}); } else { v.dataset.userPaused = '1'; v.pause(); } };
+    const paint = () => {
+      const d = v.duration || 0, p = d ? v.currentTime / d : 0;
+      if (!seek.matches(':active')) seek.value = Math.round(p * 1000);
+      seek.style.setProperty('--p', (seek.value / 10) + '%');
+      cur.textContent = mmss(v.currentTime); dur.textContent = mmss(d);
+    };
     v.addEventListener('click', toggle);
-    v.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
-    f.append(v, el('figcaption', '', `<b>“${instr}”</b>${speed ? ' · ' + speed : ''}`));
-    vgrid.append(f); vio.observe(v);
+    bPlay.addEventListener('click', toggle);
+    v.addEventListener('play', () => { bPlay.innerHTML = ICON.pause; bPlay.setAttribute('aria-label', 'Pause'); });
+    v.addEventListener('pause', () => { bPlay.innerHTML = ICON.play; bPlay.setAttribute('aria-label', 'Play'); });
+    ['timeupdate', 'loadedmetadata', 'seeked'].forEach(t => v.addEventListener(t, paint));
+    seek.addEventListener('input', () => {
+      if (v.duration) v.currentTime = seek.value / 1000 * v.duration;
+      seek.style.setProperty('--p', (seek.value / 10) + '%'); cur.textContent = mmss(v.currentTime);
+    });
+    bFull.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    });
+    wrap.append(v, badge, ctl);
+    f.append(wrap, el('figcaption', '', instr));
+    vrow.append(f); vio.observe(v);
   });
+  // carousel arrows
+  const vPrev = $('#vPrev'), vNext = $('#vNext');
+  const step = () => { const f = vrow.querySelector('figure'); return f.getBoundingClientRect().width + parseFloat(getComputedStyle(vrow).columnGap || 16); };
+  const syncNav = () => {
+    vPrev.disabled = vrow.scrollLeft < 4;
+    vNext.disabled = vrow.scrollLeft > vrow.scrollWidth - vrow.clientWidth - 4;
+  };
+  vPrev.addEventListener('click', () => vrow.scrollBy({ left: -step(), behavior: reduced ? 'auto' : 'smooth' }));
+  vNext.addEventListener('click', () => vrow.scrollBy({ left: step(), behavior: reduced ? 'auto' : 'smooth' }));
+  vrow.addEventListener('scroll', syncNav, { passive: true }); addEventListener('resize', syncNav); syncNav();
 
   /* ---------- tables ---------- */
   function table(host, head, rows, { oursIdx = -1, digits = 1, lowerCols = [], sepIdx = [] } = {}) {
