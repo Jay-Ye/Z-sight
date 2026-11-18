@@ -205,7 +205,7 @@
         bar.style.transitionDelay = d + 'ms';
         S('title', {}, bar, `${NAME[k]}, ${task}: ${+sr.toFixed(1)}% success, ${+prog.toFixed(1)}% progress`);
         const inside = sr >= 14;
-        S('text', { x: x + w / 2, y: inside ? y(sr) + 13 : y(Math.max(sr, prog)) - 4, class: 'val fade' + (inside ? ' on' : ''), 'text-anchor': 'middle' }, svg, +sr.toFixed(1));
+        S('text', { x: x + w / 2, y: inside ? y(sr) + 13 : y(sr) - 4, class: 'val fade' + (inside ? ' on' : ''), 'text-anchor': 'middle' }, svg, +sr.toFixed(1));
       });
     });
     legend($('#g1Legend'), keys, '<span class="sep"></span><span><i class="solid"></i>Success rate</span><span><i class="light"></i>Progress</span>');
