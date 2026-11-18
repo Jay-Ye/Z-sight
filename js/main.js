@@ -10,15 +10,16 @@
   const onScroll = () => nav.classList.toggle('solid', scrollY > innerHeight - 80);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  const heroVideo = $('#heroVideo'), heroToggle = $('#heroToggle');
-  if (reduced) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); heroToggle.textContent = 'Play video'; }
+  const heroVideo = $('#heroVideo');
+  if (reduced) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
+
   // hero chapters: [label, seconds in the cut]
-  const SEGS = [['Push the chair in', 8], ['Shelve the book', 29 / 3], ['Throw away the trash', 13], ['Put the fruit in the fridge', 22]];
+  const SEGS = [['Chair', 13 / 3], ['Trash', 13], ['Book', 29 / 3], ['Fruit', 22]];
   const segHost = $('#heroSegs'); let acc = 0;
   const segs = SEGS.map(([label, d]) => {
     const b = el('button', 'seg-btn', `<i><b></b></i><span>${label}</span>`), s = { b, bar: null, t0: acc, d };
     s.bar = b.querySelector('b'); b.style.flex = `${d} 1 0`; acc += d;
-    b.addEventListener('click', () => { heroVideo.currentTime = s.t0 + 0.01; paintSegs(); });
+    b.addEventListener('click', () => { heroVideo.currentTime = s.t0 + 0.01; heroVideo.play().catch(() => {}); paintSegs(); });
     segHost.append(b); return s;
   });
   function paintSegs() {
@@ -30,11 +31,6 @@
     });
   }
   (function tick() { paintSegs(); requestAnimationFrame(tick); })();
-
-  heroToggle.addEventListener('click', () => {
-    if (heroVideo.paused) { heroVideo.play(); heroToggle.textContent = 'Pause video'; }
-    else { heroVideo.pause(); heroToggle.textContent = 'Play video'; }
-  });
 
   /* ---------- bars ---------- */
   // rows: {name, v, ghost, ours, ref, text, sub}
@@ -192,18 +188,6 @@
         return `<td${v === best[c - 1] ? ' class="best"' : ''}>${txt}</td>`;
       }).join('') + '</tr>').join('') + '</tbody>';
   }
-  table($('#liberoTbl'), ['Method', 'Spatial', 'Object', 'Goal', 'Long', 'Avg.'], [
-    ['π<sub>0</sub>', 96.8, 98.8, 95.8, 85.2, 94.1], [M.pi, 98.8, 98.2, 98.0, 92.4, 96.9],
-    [M.gr, 97.7, 98.5, 97.5, 94.4, 97.0], ['VLA-JEPA', 96.2, 99.6, 97.2, 95.8, 97.2],
-    ['Motus', 96.8, 99.8, 96.6, 97.6, 97.7], [M.fw, 98.2, 100.0, 97.0, 95.2, 97.6],
-    ['starVLA', 97.8, 98.6, 96.2, 93.8, 96.6], [M.z, 97.2, 100.0, 97.0, 96.6, 97.7]
-  ], 7);
-  table($('#twinTbl'), ['Method', 'C2C', 'C2R', 'Avg.'], [
-    [M.gr, 43.6, 20.7, 32.2], ['starVLA', 46.5, 3.2, 24.8], ['π<sub>0</sub>', 46.4, 16.3, 31.4],
-    [M.pi, 70.7, 46.0, 58.3], ['Abot-M0', 57.4, 30.4, 43.9], ['Xiaomi Robotics-0', 62.9, 18.2, 40.5],
-    [M.fw, 77.8, 1.9, 39.8], ['X-WAM', 70.0, 25.8, 47.9], ['Spatial Forcing', 77.2, 26.7, 52.0],
-    [M.z, 82.4, 39.0, 60.7]
-  ], 9);
   table($('#ablTbl'), ['Variant', 'SIMPLE Hard', 'G1 Dog', 'LIBERO', 'C2C', 'C2R'], [
     [M.z, 73.1, 90.0, 97.7, 82.4, 40.1],
     ['No future-prediction loss', 25.0, 30.0, 74.7, 60.9, 11.6],

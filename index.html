@@ -47,17 +47,12 @@
   <div class="hero-copy wrap">
     <h1 aria-label="Z-sight"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span aria-hidden="true">-sight</span></h1>
     <p class="hero-title">Unifying Vision-Language-Action and Latent World Modeling</p>
-    <p class="hero-line">A robot foundation model that predicts what it will see next, in the same visual tokens it sees the present with, and decides how to move while that prediction is still forming.</p>
-    <div class="hero-actions">
-      <a class="btn solid" href="assets/paper/zsight.pdf">Read the paper</a>
-      <a class="btn ghost" href="#robot">Watch the robot</a>
-    </div>
+    <p class="hero-line"><b>TL;DR</b> A VLA that also predicts the future in its VLM's own visual tokens, and denoises it together with the action.</p>
   </div>
   <div class="hero-foot wrap">
     <div class="hero-segs" id="heroSegs" aria-label="Jump to a task in the video"></div>
     <div class="hero-meta">
       <span>Unitree G1 running Z-sight, 3× speed</span>
-      <button id="heroToggle" class="hero-toggle" aria-pressed="false">Pause video</button>
     </div>
   </div>
 </section>
@@ -74,10 +69,9 @@
       <span><sup>†</sup>Equal advising</span>
     </p>
     <div class="links">
-      <a class="chip" href="assets/paper/zsight.pdf">Paper (PDF)</a>
-      <span class="chip off">arXiv, coming soon</span>
-      <span class="chip off">Code, coming soon</span>
-      <a class="chip" href="#cite">BibTeX</a>
+      <a class="chip" href="assets/paper/zsight.pdf"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h5.25L12.5 5v9.25H4z M9.25 1.75V5h3.25"/></svg>Paper</a>
+      <a class="chip" href="https://github.com/Jay-Ye/Z-sight" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5 M10.5 4.5 14 8l-3.5 3.5"/></svg>Code</a>
+      <a class="chip" href="#cite"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.25h8.75v9.5H4.75a1.25 1.25 0 0 0 0 2.5h7.5 M3.5 2.25v10.75"/></svg>BibTeX</a>
     </div>
   </div>
 </section>
@@ -87,7 +81,7 @@
     <div class="split">
       <h2>Foresight, in the tokens the policy already sees with.</h2>
       <div class="prose">
-        <p>Vision-language-action models map the current observation straight to actions. World action models add a prediction of the future, and control improves, but they inherit the cost of a video generator. Latent alternatives skip pixels, yet they usually predict the features of a frozen external encoder, a space the policy itself never perceives in.</p>
+        <p>Vision-language-action models (VLAs) map the current observation straight to actions. World action models (WAMs) also generate the future as video, which helps control but brings the cost of a video generator. A cheaper route predicts the future as feature vectors instead of pixels. Existing methods of this kind borrow those features from a separate, frozen vision model such as DINOv2, so the future is predicted in a different representation from the one the policy uses to see the present.</p>
         <p>Z-sight predicts the future directly in the visual token space of its own VLM. A foresight expert and an action expert sit beside the VLM in a mixture-of-transformers and denoise future spatial tokens and actions together, with no pixel reconstruction and no external encoder.</p>
       </div>
     </div>
@@ -132,7 +126,7 @@
 <section class="stage" id="model">
   <div class="wrap">
     <div class="split">
-      <h2>One pass denoises the future and the action together.</h2>
+      <h2>The future and the action are denoised together, step by step.</h2>
       <div class="prose">
         <p>Both experts start from Gaussian noise and share one schedule. At every step the foresight expert sharpens its estimate of the future tokens, and the action expert attends to that estimate while refining the action chunk. Drag the steps to see both streams resolve.</p>
       </div>
@@ -179,7 +173,7 @@
     <div class="trio">
       <div><h3>The target space co-evolves</h3><p>Future targets come from an exponential-moving-average teacher of the VLM's own vision encoder, so perception and prediction stay aligned through pre-training and adaptation.</p></div>
       <div><h3>Nothing is decoded to pixels</h3><p>The foresight expert uses flow matching over spatial tokens. Scene layout is preserved without a pixel decoder or a video backbone.</p></div>
-      <div><h3>Ten shared steps, one forward pass each</h3><p>The VLM prefix is encoded once and cached. Running the two streams one after the other instead costs 1.81× the latency and loses 8.9 points on SIMPLE Hard.</p></div>
+      <div><h3>Ten denoising steps, shared by both streams</h3><p>Each step updates both streams in a single forward pass, with the VLM prefix encoded once and cached. Running the two streams one after the other instead costs 1.81× the latency and loses 8.9 points on SIMPLE Hard.</p></div>
     </div>
   </div>
 </section>
@@ -209,7 +203,7 @@
     <div class="split">
       <h2>Largest gains where the task has more than one stage.</h2>
       <div class="prose">
-        <p>Compared with three VLAs (π<sub>0.5</sub>, GR00T N1.7, Ψ<sub>0</sub>) and a video-based world action model (Fast-WAM), each adapted on the same demonstrations.</p>
+        <p>On humanoid loco-manipulation, compared with three VLAs (π<sub>0.5</sub>, GR00T N1.7, Ψ<sub>0</sub>) and a video-based world action model (Fast-WAM), each adapted on the same demonstrations.</p>
       </div>
     </div>
 
@@ -232,17 +226,6 @@
             <div class="legend"><span><i class="k ours"></i>Z-sight</span><span><i class="k base"></i>GR00T N1.7, Fast-WAM, Ψ<sub>0</sub></span><span>Hover or focus a task for all four values.</span></div>
           </div>
         </div>
-      </figure>
-
-      <figure class="card">
-        <figcaption><h3>LIBERO, single arm</h3><p>Success rate (%) per suite.</p></figcaption>
-        <div class="tbl-wrap"><table id="liberoTbl"></table></div>
-      </figure>
-
-      <figure class="card">
-        <figcaption><h3>RoboTwin 2.0, bimanual</h3><p>Success rate (%) over 50 tasks, trained on clean data, tested clean (C2C) and randomized (C2R).</p></figcaption>
-        <div class="tbl-wrap"><table id="twinTbl"></table></div>
-        <p class="note">π<sub>0.5</sub> remains ahead under randomization. Z-sight has the best clean score and the best average.</p>
       </figure>
 
       <figure class="card wide">
