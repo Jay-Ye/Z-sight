@@ -26,7 +26,7 @@
 <a class="skip" href="#idea">Skip to content</a>
 
 <header class="nav" id="nav">
-  <a class="mark" href="#top" aria-label="Z-sight, back to top"><svg class="z"><use href="#zglyph"/></svg><span>-sight</span></a>
+  <a class="mark" href="#top" aria-label="Z-sight, back to top"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span><span>-sight</span></a>
   <nav aria-label="Links">
     <a href="assets/paper/zsight.pdf">Paper</a>
     <a href="https://github.com/Jay-Ye/Z-sight" rel="noopener">Code</a>
@@ -76,7 +76,7 @@
   <div class="col">
     <p>Vision-language-action models (VLAs) map current observations directly to actions. While they inherit the semantic and visual priors of a pre-trained VLM, they learn from sparse action labels alone and do not explicitly model how a scene will evolve.</p>
     <p>World action models (WAMs) capture physical dynamics by adapting a video generator to predict future frames alongside actions, improving control at the cost of a large video diffusion backbone. Recent latent-space policies avoid pixel synthesis, yet either align intermediate policy features to compact vectors without generating a spatial future stream, or predict features of frozen external encoders such as DINOv2. As the policy's own vision encoder adapts to robot data, its perceptual space and the predicted future drift apart.</p>
-    <p>Z‑sight predicts the future directly in the visual token space of its own VLM. An online teacher tracks the policy's adapting vision encoder to supply co-evolving future targets, while a foresight expert and an action expert jointly denoise future spatial tokens and continuous actions.</p>
+    <p><span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> predicts the future directly in the visual token space of its own VLM. An online teacher tracks the policy's adapting vision encoder to supply co-evolving future targets, while a foresight expert and an action expert jointly denoise future spatial tokens and continuous actions.</p>
   </div>
 
   <figure class="fig paradigms-fig">
@@ -98,7 +98,7 @@
         </div>
       </div>
       <div class="pd ours">
-        <h3><svg class="z"><use href="#zglyph"/></svg>-sight</h3>
+        <h3><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</h3>
         <div class="chain">
           <div class="unit"><div class="blk vlm">VLM<small>vision encoder</small></div></div>
           <i class="wire"></i>
@@ -108,12 +108,12 @@
         </div>
       </div>
     </div>
-    <figcaption>VLAs map current observations to actions without explicit foresight. WAMs build on a video generator to predict future pixels alongside actions. Z‑sight co-denoises future spatial tokens and actions in the VLM's own representation space, allowing the action expert to read the forming prediction.</figcaption>
+    <figcaption>VLAs map current observations to actions without explicit foresight. WAMs build on a video generator to predict future pixels alongside actions. <span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> co-denoises future spatial tokens and actions in the VLM's own representation space, allowing the action expert to read the forming prediction.</figcaption>
   </figure>
 
   <div class="col" id="model">
     <h2>How it works</h2>
-    <p>Z‑sight is a 3.18B-parameter mixture-of-transformers with three streams. A Qwen3.5-2B VLM encodes the language instruction, proprioceptive state, and a short camera history, extending its vision tower with parameter-free causal temporal attention to capture motion within a single-frame token budget. Beside the VLM sit two 0.48B flow-matching experts: a foresight expert that predicts future spatial tokens and an action expert that generates a 30-step continuous action chunk.</p>
+    <p><span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> is a 3.18B-parameter mixture-of-transformers with three streams. A Qwen3.5-2B VLM encodes the language instruction, proprioceptive state, and a short camera history, extending its vision tower with parameter-free causal temporal attention to capture motion within a single-frame token budget. Beside the VLM sit two 0.48B flow-matching experts: a foresight expert that predicts future spatial tokens and an action expert that generates a 30-step continuous action chunk.</p>
     <p>At inference, the VLM prefix is encoded once with cached keys and values. Both experts then initialize from Gaussian noise and integrate over ten shared Euler steps. At every step, the foresight expert sharpens its estimate of the future visual tokens while the action expert attends directly to that forming prediction to refine the action chunk, without pixel decoding.</p>
   </div>
 
@@ -149,13 +149,13 @@
   </figure>
 
   <div class="col">
-    <p>Because perception and prediction share the same encoder family, backpropagating the future-prediction loss into the VLM could cause representation collapse or erode pre-trained knowledge. Z‑sight prevents both by supervising the foresight expert against a stop-gradient exponential-moving-average (EMA) teacher of the vision encoder and blocking future-prediction gradients from entering the VLM. The vision encoder adapts solely through action supervision, while its EMA teacher keeps future targets aligned in the same space.</p>
+    <p>Because perception and prediction share the same encoder family, backpropagating the future-prediction loss into the VLM could cause representation collapse or erode pre-trained knowledge. <span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> prevents both by supervising the foresight expert against a stop-gradient exponential-moving-average (EMA) teacher of the vision encoder and blocking future-prediction gradients from entering the VLM. The vision encoder adapts solely through action supervision, while its EMA teacher keeps future targets aligned in the same space.</p>
     <p>Training proceeds in three stages across 4,731 hours of video and robot trajectories. We first pre-train the VLM with discrete FAST action tokens on roughly 2,000 hours of egocentric human video from EgoDex and EgoVerse. We then introduce both experts under knowledge insulation on roughly 2,750 hours of cross-embodiment robot data from AgiBot World and Humanoid Everyday, replaying human video at 20% of the sampling mass. Finally, we post-train end-to-end on demonstrations from the target robot.</p>
   </div>
 
   <div class="col" id="robot">
     <h2>On a real humanoid</h2>
-    <p>We evaluate Z‑sight on a physical Unitree G1 equipped with two 7-DoF dexterous hands and a single egocentric head RGB camera. All compared policies are adapted on the same demonstrations and output 30-step chunks at 10 Hz to a shared 50 Hz SONIC whole-body controller. The six tasks range from short tabletop pick-and-place to multi-stage loco-manipulation combining bipedal walking, torso bending, appliance articulation, and object placement. All videos below show autonomous closed-loop rollouts.</p>
+    <p>We evaluate <span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> on a physical Unitree G1 equipped with two 7-DoF dexterous hands and a single egocentric head RGB camera. All compared policies are adapted on the same demonstrations and output 30-step chunks at 10 Hz to a shared 50 Hz SONIC whole-body controller. The six tasks range from short tabletop pick-and-place to multi-stage loco-manipulation combining bipedal walking, torso bending, appliance articulation, and object placement. All videos below show autonomous closed-loop rollouts.</p>
   </div>
 
   <figure class="fig bleed">
@@ -167,7 +167,7 @@
   </figure>
 
   <div class="col">
-    <p>Across 10 trials per task from matched initial configurations, Z‑sight reaches 73.3% average success, outperforming the strongest baseline Fast-WAM (53.3%) by 20.0 points while matching or exceeding every baseline on every task. The advantage is most pronounced on the four multi-stage tasks (Chair, Book, Trash, and Fruit), where action-only VLAs frequently stall after completing the initial subgoal.</p>
+    <p>Across 10 trials per task from matched initial configurations, <span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> reaches 73.3% average success, outperforming the strongest baseline Fast-WAM (53.3%) by 20.0 points while matching or exceeding every baseline on every task. The advantage is most pronounced on the four multi-stage tasks (Chair, Book, Trash, and Fruit), where action-only VLAs frequently stall after completing the initial subgoal.</p>
   </div>
 
   <figure class="fig">
@@ -178,7 +178,7 @@
 
   <div class="col" id="results">
     <h2>In simulation</h2>
-    <p>On the SIMPLE whole-body humanoid loco-manipulation benchmark, all methods are adapted on the same 17-task dataset and evaluated across three domain-randomization levels on the 12 teleoperation tasks. Z‑sight achieves 81.9% average success, outperforming GR00T N1.7 (72.3%), Fast-WAM (66.0%), and Ψ<sub>0</sub> (65.8%). It leads at every difficulty level, maintaining 73.1% success at L2 under randomized target positions.</p>
+    <p>On the SIMPLE whole-body humanoid loco-manipulation benchmark, all methods are adapted on the same 17-task dataset and evaluated across three domain-randomization levels on the 12 teleoperation tasks. <span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> achieves 81.9% average success, outperforming GR00T N1.7 (72.3%), Fast-WAM (66.0%), and Ψ<sub>0</sub> (65.8%). It leads at every difficulty level, maintaining 73.1% success at L2 under randomized target positions.</p>
   </div>
 
   <figure class="fig bleed">
@@ -197,7 +197,7 @@
 
   <div class="col">
     <p>The same mid-trained model also transfers competitively to single-arm (LIBERO) and bimanual (RoboTwin 2.0) tabletop benchmarks, with full comparisons reported in the paper.</p>
-    <p>Retaining online foresight adds modest compute at deployment. On a single RTX 4090, Z‑sight generates a 30-step action chunk (3.0 s of execution at 10 Hz) in 109.5 ms, running faster than π<sub>0.5</sub>, Ψ<sub>0</sub>, and Fast-WAM even though Fast-WAM skips video generation at test time.</p>
+    <p>Retaining online foresight adds modest compute at deployment. On a single RTX 4090, <span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> generates a 30-step action chunk (3.0 s of execution at 10 Hz) in 109.5 ms, running faster than π<sub>0.5</sub>, Ψ<sub>0</sub>, and Fast-WAM even though Fast-WAM skips video generation at test time.</p>
     <div class="hbars" id="latencyBars"></div>
     <p class="cap">Median in-process action-chunk latency on one RTX 4090 over 100 CUDA-synchronized calls (480×640 RGB). Shorter is faster. All methods use 10 denoising steps except GR00T N1.7, which uses 4.</p>
   </div>

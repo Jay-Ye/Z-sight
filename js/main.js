@@ -51,7 +51,7 @@
   addEventListener('scroll', syncRail, { passive: true }); addEventListener('resize', syncRail); syncRail();
 
   /* ---------- names ---------- */
-  const Z = '<span class="nw"><svg class="z"><use href="#zglyph"/></svg>-sight</span>';
+  const Z = '<span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span>';
 
   /* ---------- task videos ---------- */
   // [file id, caption, badge]
@@ -178,7 +178,7 @@
     return n;
   };
   const legend = (host, keys, extra = '') => {
-    host.innerHTML = keys.map(k => `<span><i style="background:${COL[k]}"></i>${NAME[k]}</span>`).join('') + extra;
+    host.innerHTML = keys.map(k => `<span><i style="background:${COL[k]}"></i>${k === 'z' ? Z : NAME[k]}</span>`).join('') + extra;
   };
   const revealOnView = host => new IntersectionObserver((es, io) => es.forEach(e => {
     if (e.isIntersecting) { host.classList.add('in'); io.disconnect(); }
@@ -194,7 +194,7 @@
     [['gr', 60.0, 'no foresight'], ['z', 109.5, 'online foresight'], ['pi', 120.5, 'no foresight'], ['psi', 149.7, 'no foresight'], ['fw', 155.9, 'foresight off at test time']]
       .forEach(([k, v, note], i) => {
         const row = el('div', 'hbar' + (k === 'z' ? ' ours' : ''));
-        row.append(el('span', 'name', NAME[k]));
+        row.append(el('span', 'name', k === 'z' ? Z : NAME[k]));
         const track = el('div', 'track'), fill = el('i'); fill.style.background = COL[k]; fill.style.transitionDelay = i * 70 + 'ms';
         fill.dataset.w = v / max * 100; track.append(fill);
         const lab = el('span', 'lab', `<b>${v.toFixed(1)} ms</b> ${note}`); lab.style.left = `calc(${v / max * 100}% + 10px)`; lab.style.transitionDelay = i * 70 + 500 + 'ms';
@@ -275,7 +275,7 @@
         keys.forEach((k, n) => { const [mx, my] = pt(i, row[n + 1]); marks[n].setAttribute('cx', mx); marks[n].setAttribute('cy', my); });
         hover.classList.add('on');
         tip.innerHTML = `<b>${row[0].replace('|', '')}</b>` + keys.map((k, n) => [k, row[n + 1]]).sort((p, q) => q[1] - p[1])
-          .map(([k, v]) => `<div class="row"><span><i style="background:${COL[k]}"></i>${NAME[k]}</span><span>${v.toFixed(1)}</span></div>`).join('');
+          .map(([k, v]) => `<div class="row"><span><i style="background:${COL[k]}"></i>${k === 'z' ? Z : NAME[k]}</span><span>${v.toFixed(1)}</span></div>`).join('');
         tip.hidden = false;
         const box = rs.getBoundingClientRect(), sc = box.width / RW, tw = tip.offsetWidth, th = tip.offsetHeight;
         const hasPtr = ev && ev.clientX != null && ev.type !== 'focus';
