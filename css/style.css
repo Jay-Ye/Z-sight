@@ -57,7 +57,6 @@ svg.z { display: inline-block; height: 0.76em; width: 0.8em; fill: currentColor;
 .seg-btn { min-width: 0; background: none; border: 0; padding: 4px 0; cursor: pointer; text-align: left; color: rgba(255,255,255,.58); font-size: 13px; display: grid; gap: 6px; transition: color .18s; }
 .seg-btn i { display: block; height: 3px; border-radius: 2px; background: rgba(255,255,255,.32); overflow: hidden; }
 .seg-btn i b { display: block; height: 100%; width: 0; background: #fff; }
-.seg-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seg-btn:hover, .seg-btn.on { color: #fff; }
 .seg-btn:hover i { background: rgba(255,255,255,.55); }
 .seg-btn:focus-visible { outline-color: #fff; }
@@ -146,6 +145,17 @@ td.best { font-weight: 700; }
 tr.ours td:first-child { font-weight: 600; }
 .nw { white-space: nowrap; }
 
+.hbars { display: grid; gap: 9px; }
+.col > p + .hbars { margin-top: 1.4em; }
+.hbar { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }
+.hbar .name { color: var(--ink-2); white-space: nowrap; }
+.hbar.ours .name { color: var(--ink); font-weight: 600; }
+.hbar .track { position: relative; height: 22px; }
+.hbar .track i { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: 0 3px 3px 0; transition: width .85s cubic-bezier(.2,.7,.2,1); }
+.hbar .lab { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .4s; }
+.hbar .lab b { color: var(--ink); font-weight: 600; margin-right: 4px; }
+.hbars.in .lab { opacity: 1; }
+
 /* charts */
 .chart svg { display: block; width: 100%; height: auto; font-family: var(--body); overflow: visible; }
 .chart.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
@@ -207,12 +217,14 @@ tr.ours td:first-child { font-weight: 600; }
   .nav nav { gap: 18px; }
   .blk { min-width: 0; padding: 0 8px; font-size: 13px; }
   .out em { font-size: 12px; }
-  .seg-btn span { font-size: 12px; }
+  .hbar { grid-template-columns: 78px 1fr; gap: 8px; font-size: 14px; }
+  .hbar .lab { font-size: 0; }
+  .hbar .lab b { font-size: 12.5px; }
   .post { padding-top: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .toks b, .wire.live::after { animation: none; }
   .wire.live::after { display: none; }
-  .chart .rise, .chart .pop, .chart .fade { transition: none; }
+  .chart .rise, .chart .pop, .chart .fade, .hbar .track i, .hbar .lab { transition: none; }
 }

@@ -23,7 +23,7 @@
   // hero chapters: one bar per task, [label, seconds in the cut]
   const segHost = $('#heroSegs'); let acc = 0;
   const segs = [['Chair', 13 / 3], ['Trash', 13], ['Book', 29 / 3], ['Fruit', 22]].map(([label, d]) => {
-    const b = el('button', 'seg-btn', `<i><b></b></i><span>${label}</span>`), s = { b, bar: null, t0: acc, d };
+    const b = el('button', 'seg-btn', '<i><b></b></i>'), s = { b, bar: null, t0: acc, d };
     b.type = 'button';
     b.setAttribute('aria-label', `Jump to the ${label} task`);
     s.bar = b.querySelector('b'); b.style.flex = `${d} 1 0`; acc += d;
@@ -89,14 +89,6 @@
       }).join('') + '</tbody>';
   }
 
-  table($('#latencyTbl'), ['Method', 'Online foresight', 'Denoising steps', 'Median (ms) ↓'], [
-    ['GR00T N1.7', 'No', '4', 60.0],
-    [Z, 'Yes', '10', 109.5],
-    ['π<sub>0.5</sub>', 'No', '10', 120.5],
-    ['Ψ<sub>0</sub>', 'No', '10', 149.7],
-    ['Fast-WAM', 'Skipped at test time', '10', 155.9]
-  ], { oursIdx: 1, digits: 1, lowerCols: [3] });
-
   table($('#probeTbl'), ['Foresight stream input', 'Noise schedule', 'SIMPLE Hard', 'C2C', 'C2R'], [
     ['Model prediction (unmodified)', 'shared (σ = τ)', 73.1, 82.4, 40.1],
     ['Gaussian noise', 'uncertain (σ = 1)', 61.7, 79.0, 33.9],
@@ -139,6 +131,24 @@
     S('line', { x1: x0, x2: x1, y1: y(t), y2: y(t), class: t ? 'grid' : 'axis' }, svg);
     S('text', { x: x0 - 8, y: y(t) + 4, class: 'tick', 'text-anchor': 'end' }, svg, t);
   });
+
+  // latency: horizontal bars, median ms per action chunk
+  (() => {
+    const host = $('#latencyBars'), max = 270;
+    [['gr', 60.0, 'no foresight'], ['z', 109.5, 'online foresight'], ['pi', 120.5, 'no foresight'], ['psi', 149.7, 'no foresight'], ['fw', 155.9, 'foresight off at test time']]
+      .forEach(([k, v, note], i) => {
+        const row = el('div', 'hbar' + (k === 'z' ? ' ours' : ''));
+        row.append(el('span', 'name', NAME[k]));
+        const track = el('div', 'track'), fill = el('i'); fill.style.background = COL[k]; fill.style.transitionDelay = i * 70 + 'ms';
+        fill.dataset.w = v / max * 100; track.append(fill);
+        const lab = el('span', 'lab', `<b>${v.toFixed(1)} ms</b> ${note}`); lab.style.left = `calc(${v / max * 100}% + 10px)`; lab.style.transitionDelay = i * 70 + 500 + 'ms';
+        track.append(lab); row.append(track); host.append(row);
+      });
+    new IntersectionObserver((es, io) => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      host.classList.add('in'); host.querySelectorAll('[data-w]').forEach(n => { n.style.width = n.dataset.w + '%'; }); io.disconnect();
+    }), { threshold: 0.4 }).observe(host);
+  })();
 
   // SIMPLE: [L0, L1, L2, Average] mean and std over three passes
   (() => {

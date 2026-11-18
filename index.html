@@ -152,7 +152,7 @@
   </figure>
 
   <div class="col">
-    <p>Across 10 trials per task from matched initial configurations, Z‑sight reaches 73.3% average success, outperforming the strongest baseline Fast-WAM (53.3%) by 20.0 points while matching or exceeding every baseline on every task. The advantage is most pronounced on the four multi-stage tasks, where action-only VLAs frequently stall after completing the initial subgoal.</p>
+    <p>Across 10 trials per task from matched initial configurations, Z‑sight reaches 73.3% average success, outperforming the strongest baseline Fast-WAM (53.3%) by 20.0 points while matching or exceeding every baseline on every task. The advantage is most pronounced on the four multi-stage tasks (Chair, Book, Trash, and Fruit), where action-only VLAs frequently stall after completing the initial subgoal.</p>
   </div>
 
   <figure class="fig">
@@ -175,8 +175,8 @@
   <div class="col">
     <p>The same mid-trained model also transfers competitively to single-arm (LIBERO) and bimanual (RoboTwin 2.0) tabletop benchmarks, with full comparisons reported in the paper.</p>
     <p>Retaining online foresight adds modest compute at deployment. On a single RTX 4090, Z‑sight generates a 30-step action chunk (3.0 s of execution at 10 Hz) in 109.5 ms, running faster than π<sub>0.5</sub>, Ψ<sub>0</sub>, and Fast-WAM even though Fast-WAM skips video generation at test time.</p>
-    <div class="tbl-wrap"><table id="latencyTbl"></table></div>
-    <p class="cap">In-process action-chunk latency on one RTX 4090 over 100 CUDA-synchronized calls (480×640 RGB).</p>
+    <div class="hbars" id="latencyBars"></div>
+    <p class="cap">Median in-process action-chunk latency on one RTX 4090 over 100 CUDA-synchronized calls (480×640 RGB). Shorter is faster. All methods use 10 denoising steps except GR00T N1.7, which uses 4.</p>
   </div>
 
   <div class="col" id="probe">
