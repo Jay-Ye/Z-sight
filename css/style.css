@@ -142,7 +142,7 @@ h2 { font: 600 26px/1.25 var(--body); letter-spacing: -0.01em; margin-bottom: 18
 .fig.bleed { width: 100%; }
 .vrow { --pad: max(20px, calc((100vw - var(--wide)) / 2)); display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--pad); padding: 0 var(--pad) 4px; scrollbar-width: none; }
 .vrow::-webkit-scrollbar { display: none; }
-.vrow figure { flex: none; width: min(250px, 62vw); margin: 0; scroll-snap-align: start; }
+.vrow figure { flex: none; width: min(340px, 78vw); margin: 0; scroll-snap-align: start; }
 .vwrap { position: relative; border-radius: 8px; overflow: hidden; background: var(--soft); }
 .vwrap video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; cursor: pointer; }
 .vbadge { position: absolute; left: 7px; bottom: 7px; font-size: 10.5px; line-height: 1; padding: 4px 7px; border-radius: 4px; background: rgba(0,0,0,.45); color: #fff; transition: opacity .2s; pointer-events: none; }
