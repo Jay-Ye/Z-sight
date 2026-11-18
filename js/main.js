@@ -9,6 +9,18 @@
   const heroVideo = $('#heroVideo');
   if (reduced) { heroVideo.removeAttribute('autoplay'); heroVideo.pause(); }
 
+  // In-app browsers (WeChat in particular) ignore the autoplay attribute. Start playback when the
+  // WeChat bridge is ready, and again on the first touch as a general fallback.
+  const kick = () => {
+    if (reduced) return;
+    document.querySelectorAll('video').forEach(v => {
+      if (v !== heroVideo && (v.dataset.userPaused || !v.dataset.visible)) return;
+      v.muted = true; v.play().catch(() => {});
+    });
+  };
+  if (window.WeixinJSBridge) kick(); else document.addEventListener('WeixinJSBridgeReady', kick, false);
+  ['touchstart', 'click'].forEach(t => document.addEventListener(t, kick, { once: true, passive: true }));
+
   // hero chapters: one bar per task, [label, seconds in the cut]
   const segHost = $('#heroSegs'); let acc = 0;
   const segs = [['Chair', 13 / 3], ['Trash', 13], ['Book', 29 / 3], ['Fruit', 22]].map(([label, d]) => {
@@ -37,11 +49,13 @@
   const vgrid = $('#vgrid');
   const vio = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
+    if (e.isIntersecting) v.dataset.visible = '1'; else delete v.dataset.visible;
     if (e.isIntersecting && !reduced && !v.dataset.userPaused) v.play().catch(() => {}); else v.pause();
   }), { threshold: 0.5 });
   VIDEOS.forEach(([id, instr, speed]) => {
     const f = el('figure');
     const v = el('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+    ['webkit-playsinline', 'x5-playsinline'].forEach(k => v.setAttribute(k, '')); v.setAttribute('x5-video-player-type', 'h5-page'); v.setAttribute('muted', '');
     v.poster = `assets/img/${id}.jpg`; v.src = `assets/video/${id}.mp4`;
     v.setAttribute('aria-label', `Robot video: ${instr} Click to play or pause.`); v.tabIndex = 0;
     const toggle = () => { if (v.paused) { delete v.dataset.userPaused; v.play().catch(() => {}); } else { v.dataset.userPaused = '1'; v.pause(); } };
