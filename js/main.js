@@ -54,15 +54,14 @@
   const Z = '<span class="nw"><svg class="z"><use href="#zglyph"/></svg>-sight</span>';
 
   /* ---------- task videos ---------- */
-  const VIDEOS = [
-    ['chair', 'Push the chair under the table.', '1× speed'],
-    ['book', 'Put the book on the shelf.', '1× speed'],
-    ['trash', 'Throw the trash into the bin.', '1× speed'],
-    ['fruit', 'Put the fruit bowl in the fridge.', '1× speed'],
-    ['dog', 'Put the plush dog into the bin.', '1× speed'],
-    ['puffs', 'Put the puffs into the drawer.', '1× speed']
+  // [file id, caption, badge]
+  const VIDEOS = ['Push the chair under the table.', 'Put the book on the shelf.', 'Throw the trash into the bin.', 'Put the fruit bowl in the fridge.', 'Put the plush dog into the bin.', 'Put the puffs into the drawer.']
+    .map((c, i) => [['chair', 'book', 'trash', 'fruit', 'dog', 'puffs'][i], c, 'autonomous, 1× speed']);
+  const SIM_VIDEOS = [
+    ['sim_bendhandover', 'BendHandover', 'simulation, L2'], ['sim_locopick', 'LocomotionPickBetweenTables', 'simulation, L2'],
+    ['sim_openoven', 'OpenOven', 'simulation, L1'], ['sim_opentrash', 'OpenTrashCan', 'simulation, L2'],
+    ['sim_hug', 'PickAndPlaceAndHugContainer', 'simulation, L1'], ['sim_pushchair', 'PushOfficeChair', 'simulation, L0']
   ];
-  const vrow = $('#vrow');
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const ICON = {
     play: '<svg viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13 8z"/></svg>',
@@ -74,13 +73,14 @@
     if (e.isIntersecting) v.dataset.visible = '1'; else delete v.dataset.visible;
     if (e.isIntersecting && !reduced && !v.dataset.userPaused) v.play().catch(() => {}); else v.pause();
   }), { threshold: 0.6 });
-  VIDEOS.forEach(([id, instr, speed]) => {
+  function carousel(vrow, vPrev, vNext, items) {
+  items.forEach(([id, instr, badgeText]) => {
     const f = el('figure'), wrap = el('div', 'vwrap');
     const v = el('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
     ['webkit-playsinline', 'x5-playsinline'].forEach(k => v.setAttribute(k, '')); v.setAttribute('x5-video-player-type', 'h5-page'); v.setAttribute('muted', '');
     v.poster = `assets/img/${id}.jpg`; v.src = `assets/video/${id}.mp4`;
     v.setAttribute('aria-label', `Robot video: ${instr}`);
-    const badge = el('span', 'vbadge', `autonomous${speed ? ', ' + speed : ''}`);
+    const badge = el('span', 'vbadge', badgeText);
     const ctl = el('div', 'vctl');
     const bPlay = el('button', 'vbtn', ICON.play); bPlay.type = 'button'; bPlay.setAttribute('aria-label', 'Play');
     const cur = el('span', 'vtime', '0:00'), dur = el('span', 'vtime', '0:00');
@@ -114,7 +114,6 @@
     vrow.append(f); vio.observe(v);
   });
   // carousel arrows
-  const vPrev = $('#vPrev'), vNext = $('#vNext');
   const step = () => { const f = vrow.querySelector('figure'); return f.getBoundingClientRect().width + parseFloat(getComputedStyle(vrow).columnGap || 16); };
   const syncNav = () => {
     vPrev.disabled = vrow.scrollLeft < 4;
@@ -123,6 +122,9 @@
   vPrev.addEventListener('click', () => vrow.scrollBy({ left: -step(), behavior: reduced ? 'auto' : 'smooth' }));
   vNext.addEventListener('click', () => vrow.scrollBy({ left: step(), behavior: reduced ? 'auto' : 'smooth' }));
   vrow.addEventListener('scroll', syncNav, { passive: true }); addEventListener('resize', syncNav); syncNav();
+  }
+  carousel($('#vrow'), $('#vPrev'), $('#vNext'), VIDEOS);
+  carousel($('#simRow'), $('#simPrev'), $('#simNext'), SIM_VIDEOS);
 
   /* ---------- tables ---------- */
   function table(host, head, rows, { oursIdx = -1, digits = 1, lowerCols = [], sepIdx = [] } = {}) {
