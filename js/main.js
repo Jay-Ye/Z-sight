@@ -126,6 +126,64 @@
   carousel($('#vrow'), $('#vPrev'), $('#vNext'), VIDEOS);
   carousel($('#simRow'), $('#simPrev'), $('#simNext'), SIM_VIDEOS);
 
+  /* ---------- decoded foresight ---------- */
+  // [file id, tab label, action chunks in the episode, token columns]; one prediction per 3 s chunk
+  (() => {
+    const TASKS = [['fruit', 'Fruit bowl', 23, 12], ['book', 'Book', 15, 12], ['trash', 'Trash', 15, 12], ['chair', 'Chair', 10, 12], ['puffs', 'Puffs', 8, 9], ['dog', 'Plush dog', 3, 9]];
+    const CHUNK = 3, COLS = 6;
+    const host = $('#fs'), v = $('#fsVideo'), tabs = $('#fsTabs'), segHost = $('#fsSegs'), read = $('#fsRead'), grid = $('#fsGrid');
+    const layers = { pred: [...$('#fsPred').querySelectorAll('i')], true: [...$('#fsTrue').querySelectorAll('i')] };
+    let task = null, shown = -1, top = 0, segs = [];
+    const place = (i, k, n) => {
+      const rows = Math.ceil(n / COLS), r = Math.floor(k / COLS);
+      i.style.backgroundSize = `${COLS * 100}% ${rows * 100}%`;
+      i.style.backgroundPosition = `${(k % COLS) / (COLS - 1) * 100}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%`;
+    };
+    const show = (k, instant) => {
+      shown = k; top ^= 1;
+      for (const key of ['pred', 'true']) {
+        const [a, b] = top ? layers[key] : [...layers[key]].reverse();
+        a.style.backgroundImage = `url(assets/foresight/${task[0]}_${key}.jpg)`;
+        place(a, k, task[2]);
+        a.style.zIndex = 1; b.style.zIndex = 0;
+        if (instant) { a.style.transition = 'none'; a.classList.add('on'); b.classList.remove('on'); void a.offsetWidth; a.style.transition = ''; }
+        else { a.classList.add('on'); setTimeout(() => { if (shown === k) b.classList.remove('on'); }, 460); }
+      }
+      if (!instant && !reduced) { grid.classList.remove('go'); void grid.offsetWidth; grid.classList.add('go'); }
+    };
+    const pick = t => {
+      task = t; shown = -1;
+      [...tabs.children].forEach(b => { const on = b.dataset.id === t[0]; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      host.style.setProperty('--ar', `${t[3] * 32} / 224`);
+      grid.style.setProperty('--gc', t[3]);
+      grid.replaceChildren(...Array.from({ length: t[3] * 7 }, (_, i) => { const b = el('b'); b.style.setProperty('--d', ((i % t[3]) + Math.floor(i / t[3])) * 22); return b; }));
+      segHost.replaceChildren(); segs = [];
+      for (let k = 0; k < t[2]; k++) {
+        const b = el('button', '', '<i><b></b></i>'); b.type = 'button';
+        b.setAttribute('aria-label', `Jump to action chunk ${k + 1} of ${t[2]}`);
+        b.addEventListener('click', () => { v.currentTime = k * CHUNK + 0.02; delete v.dataset.userPaused; v.play().catch(() => {}); });
+        segHost.append(b); segs.push(b);
+      }
+      v.poster = `assets/foresight/${t[0]}_now.jpg`; v.src = `assets/foresight/${t[0]}_now.mp4`;
+      show(0, true);
+      if (v.dataset.visible && !reduced) v.play().catch(() => {});
+    };
+    TASKS.forEach(t => {
+      const b = el('button', '', t[1]); b.type = 'button'; b.dataset.id = t[0]; b.setAttribute('role', 'tab');
+      b.addEventListener('click', () => { delete v.dataset.userPaused; pick(t); });
+      tabs.append(b);
+    });
+    v.addEventListener('click', () => { if (v.paused) { delete v.dataset.userPaused; v.play().catch(() => {}); } else { v.dataset.userPaused = '1'; v.pause(); } });
+    pick(TASKS[0]); vio.observe(v);
+    (function tick() {
+      const t = v.currentTime || 0, k = Math.min(task[2] - 1, Math.floor(t / CHUNK)), p = Math.min(1, (t - k * CHUNK) / CHUNK);
+      if (k !== shown) show(k, Math.abs(k - shown) !== 1 && !(k === 0 && shown === task[2] - 1) || shown < 0);
+      segs.forEach((b, i) => { b.classList.toggle('done', i < k); b.firstChild.firstChild.style.width = i === k ? p * 100 + '%' : ''; });
+      read.innerHTML = v.paused ? `chunk <b>${k + 1}</b> / ${task[2]} · paused` : `chunk <b>${k + 1}</b> / ${task[2]} · next in <b>${Math.max(0, CHUNK - (t - k * CHUNK)).toFixed(1)} s</b>`;
+      requestAnimationFrame(tick);
+    })();
+  })();
+
   /* ---------- tables ---------- */
   function table(host, head, rows, { oursIdx = -1, digits = 1, lowerCols = [], sepIdx = [] } = {}) {
     const cols = head.length - 1;
@@ -332,26 +390,26 @@
   })();
 
   /* ---------- token grids ---------- */
-  const GW = 16, GH = 12;
-  const hexGrid = h => { const a = []; for (let i = 0; i < h.length; i += 6) a.push([parseInt(h.slice(i, i + 2), 16), parseInt(h.slice(i + 2, i + 4), 16), parseInt(h.slice(i + 4, i + 6), 16)]); return a; };
-  const NOW = hexGrid('b5b4a6b3b2a4c4c8d0e6eaf2f7f9f8fafcfbfafdfafafdfafafdf8fafdf8f7edcb5248263428047e724eb79a40b99c42afb0a4acada1b1b7b9d7dddfeaeff5f6fbfffafdfafafdfafcfcf2f3f3e9aaa38b2a230b1b1b131d1d158c7221ae9443a9aba0a5a79ca1a6a4c3c8c6d7dfe6e3ebf2e7ecf1e7ecf1ebede4c5c7be4a493b19180a10110d0d0e0a1a0f00695e379e9e94939389898b80a1a398707575535858454b47393f3b8c8e857f8178060703030400090c070306010707000c0c048c8c827c7c7263645858594d2f322d2225203333292a2a203e3e36303028000201000201030603010401040300090803898a7e78796d5a584332301b382e19756b56966b06e5ba5572694e140b00000000000000000300020502040501050602898a7e75766a52513925240c40361e443a22803f00df9e4ec7aa8c2407000000000000000003000003000607030b0c0887877d7171674848341a1a06131202232212482a07e4c6a3948369281700000000000000000200000300080a0113150c8386836d706d383929191a0a10130c23261f554e446c655b443e22312b0f06070500010000010013141021231a13150c666c6e595f6136392c676a5d1f2521181e1a1c1705322d1b473d1c392f0e0f100c020300080800404036514f4548463ca4afad646f6d939582c3c5b262645b191b12211f0d2826142d2a1b232011090b0225271e857f637872562d290c827e619da690a2ab9587918abac4bd0f120b1b1e17181b14191c151719100b0d04545339aaa98fe0d6a7dbd1a239351e423e27');
-  const FUT = hexGrid('fafdfafafdfafafdfafafdfae5e4d849483c1a1b171415114234057b6d3e88733b6e5921655a3c776c4ec4ba994b4120f7fdf9f7fdf9f3f9f3eff5efc8cbc43b3e3714151108090506060012120a443816594d2b7e785ad4ceb06a6b67bebfbbe8efe9e4ebe5d9e3ded4ded9aaafad202523030504090b0a010401020502090800575648e5e6d88f90829aa0b0eff5ffcfd9d4c7d1cc99a4a085908c858b89121816000300020502030603030603060b09b6bbb9bec0bf707271e6ebf1f7fcff949b974047431c1f1823261f474a430e110a000201000201010401070a07434544aaacab292d32aeb2b7f7fcfaf8fdfb1a1e141c20161e221821251b24261b0a0c010100003230314c3b2e4b3a2d84847a202016b2b292ccccacadb0adf5f8f51c1e131e20151f2116222419242718191c0d292013564d405a1c00da9c4dcac07a6d631deff0cafbfcd67f827b43463f1a1f111d22141f22132225162929132c2c161e1d0d2423137b4115c88e62ebd0a76e532a8888749f9f8b3e413c121510191e101c21132023142427182f3024292a1e16190a20231450442de9ddc6f3e9c88f856433352a1b1d12474a45262924191c0b1d200f20220f25271434362261634f111a2b252e3f3c3c34d5d5cdf0efd5f9f8de8d8f8416180d1a1d1643463f1114051d201121230f2628149b9f8bc9cdb95f6563121816939888e1e6d6eef0daf9fbe5fbfcee919284181a0f26281d0508001c1f1221250e5559426c7c7ec8d8da313731444a44d5dbc6e5ebd6edf1ddf2f6e2fcfef3fcfef39799901a1c13');
-
+  // each cell is one image patch; the future grid blends from noise to the decoded foresight
+  const GW = 12, GH = 7, BG = '#f5f5f4';
+  const imgNow = new Image(), imgPred = new Image();
   let seed = 7;
   const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const gauss = () => { let u = 0; for (let i = 0; i < 4; i++) u += rnd(); return (u - 2) * 1.732; };
-  const noiseGrid = () => Array.from({ length: GW * GH }, () => [0, 1, 2].map(() => Math.max(0, Math.min(255, 128 + gauss() * 58))));
+  const noiseGrid = () => Array.from({ length: GW * GH }, () => [0, 1, 2].map(() => Math.max(0, Math.min(255, 150 + gauss() * 52)) | 0));
 
-  function drawGrid(cv, a, b, t, alpha = 1) {
-    const c = cv.getContext('2d'), W = cv.width, H = cv.height, gap = Math.round(W / 160);
-    const cw = (W - gap * (GW - 1)) / GW, ch = (H - gap * (GH - 1)) / GH;
-    c.globalAlpha = 1; c.fillStyle = '#0f2023'; c.fillRect(0, 0, W, H); c.globalAlpha = alpha;
+  function drawGrid(cv, img, noise, t) {
+    const c = cv.getContext('2d'), W = cv.width, H = cv.height, gap = Math.round(W / 190);
+    const cw = (W - gap * (GW - 1)) / GW, ch = (H - gap * (GH - 1)) / GH, ok = img.complete && img.naturalWidth;
+    const sw = ok ? img.naturalWidth / GW : 0, sh = ok ? img.naturalHeight / GH : 0;
+    c.globalAlpha = 1; c.fillStyle = BG; c.fillRect(0, 0, W, H);
     for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
-      const i = y * GW + x, p = a[i], q = b ? b[i] : p;
-      c.fillStyle = `rgb(${p[0] + (q[0] - p[0]) * t | 0},${p[1] + (q[1] - p[1]) * t | 0},${p[2] + (q[2] - p[2]) * t | 0})`;
-      c.beginPath(); c.roundRect(x * (cw + gap), y * (ch + gap), cw, ch, gap); c.fill();
+      const X = x * (cw + gap), Y = y * (ch + gap);
+      c.save(); c.beginPath(); c.roundRect(X, Y, cw, ch, gap); c.clip();
+      if (ok) c.drawImage(img, x * sw, y * sh, sw, sh, X, Y, cw, ch); else { c.fillStyle = '#ddd'; c.fillRect(X, Y, cw, ch); }
+      if (noise && t < 1) { const n = noise[y * GW + x]; c.globalAlpha = 1 - t; c.fillStyle = `rgb(${n[0]},${n[1]},${n[2]})`; c.fillRect(X, Y, cw, ch); c.globalAlpha = 1; }
+      c.restore();
     }
-    c.globalAlpha = 1;
   }
 
   /* ---------- co-denoising ---------- */
@@ -369,12 +427,12 @@
   function drawAct(t) {
     const c = cvAct.getContext('2d'), W = cvAct.width, H = cvAct.height, lane = H / LANES, padX = 26;
     c.clearRect(0, 0, W, H);
-    c.strokeStyle = '#1c3134'; c.lineWidth = 1;
+    c.strokeStyle = '#ececea'; c.lineWidth = 1.5;
     for (let i = 0; i < PTS; i += 5) { const x = padX + i / (PTS - 1) * (W - 2 * padX); c.beginPath(); c.moveTo(x, 8); c.lineTo(x, H - 8); c.stroke(); }
     c.lineWidth = 3.5; c.lineJoin = 'round'; c.lineCap = 'round';
     for (let l = 0; l < LANES; l++) {
       const cy = lane * (l + 0.5);
-      c.strokeStyle = `rgba(164,139,240,${0.5 + 0.5 * (1 - l / LANES)})`;
+      c.strokeStyle = `rgba(125,95,216,${0.5 + 0.5 * (1 - l / LANES)})`;
       c.beginPath();
       for (let i = 0; i < PTS; i++) {
         const v = (1 - t) * actNoise[l][i] + t * target[l][i];
@@ -386,12 +444,14 @@
   }
   function drawDenoise(k) {
     const t = k / K;
-    drawGrid(cvFut, futNoise, FUT, t);
+    drawGrid(cvFut, imgPred, futNoise, t);
     drawAct(t);
     const ks = Math.round(k);
     dnStep.value = ks; dnOut.textContent = `step ${ks} / ${K}`;
   }
-  drawGrid(cvNow, NOW, null, 0);
+  imgNow.onload = () => drawGrid(cvNow, imgNow, null, 1);
+  imgPred.onload = () => drawDenoise(+dnStep.value);
+  imgNow.src = 'assets/img/dn_now.jpg'; imgPred.src = 'assets/img/dn_pred.jpg';
 
   let playing = !reduced, raf = 0, t0 = 0, visible = false;
   const STEP = 520, EASE = 300, HOLD = 2400, TOTAL = K * STEP + HOLD;

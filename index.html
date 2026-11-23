@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Instrument+Sans:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=11180134">
+<link rel="stylesheet" href="css/style.css?v=11222230">
 </head>
 <body>
 
@@ -59,6 +59,7 @@
   <nav>
     <a href="#idea">Overview</a>
     <a href="#model">How it works</a>
+    <a href="#foresight">What the foresight sees</a>
     <a href="#robot">On a real humanoid</a>
     <a href="#results">In simulation</a>
     <a href="#probe">Does the policy use its foresight?</a>
@@ -130,21 +131,20 @@
       <div class="pane">
         <p class="plabel"><b class="dot vlm"></b>Present tokens</p>
         <div class="grid-holder">
-          <canvas id="cvNow" width="640" height="480" aria-label="Current head-camera frame shown as a grid of visual tokens"></canvas>
-          <img class="inset" src="assets/img/ego_now.jpg" alt="Head-camera frame: Unitree G1 hand holding a fruit plate in front of a closed fridge" loading="lazy">
+          <canvas id="cvNow" width="768" height="448" aria-label="Current head-camera frame, a robot hand placing a book on the shelf, shown as a grid of visual tokens"></canvas>
         </div>
       </div>
       <div class="pane">
         <p class="plabel"><b class="dot fore"></b>Future tokens</p>
         <div class="grid-holder">
-          <canvas id="cvFut" width="640" height="480" aria-label="Future visual tokens resolving from noise"></canvas>
-          <img class="inset" src="assets/img/ego_future.jpg" alt="Later head-camera frame from the same episode: the fridge door is open" loading="lazy">
+          <canvas id="cvFut" width="768" height="448" aria-label="Future visual tokens resolving from noise into the decoded prediction of the scene three seconds later"></canvas>
+          <img class="inset" src="assets/img/dn_true.jpg" alt="True head-camera frame three seconds later: the book stands on the shelf and the hand has let go" loading="lazy">
         </div>
       </div>
       <div class="pane">
         <p class="plabel"><b class="dot act"></b>Action chunk</p>
         <div class="grid-holder">
-          <canvas id="cvAct" width="640" height="480" aria-label="Action trajectories resolving from noise"></canvas>
+          <canvas id="cvAct" width="768" height="448" aria-label="Action trajectories resolving from noise"></canvas>
         </div>
       </div>
       <div class="scrub">
@@ -153,12 +153,46 @@
         <output id="dnOut" for="dnStep">step 0 / 10</output>
       </div>
     </div>
-    <figcaption>Schematic of joint denoising over ten shared steps. Each cell shows the average color of an image patch from a Unitree G1 head-camera frame, standing in for the high-dimensional token vector predicted by the foresight expert. The inset in the middle panel shows a later frame from the same episode, which supervises training through the EMA teacher and is unavailable at test time. Action curves are illustrative.</figcaption>
+    <figcaption><span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> jointly denoises future tokens and the action chunk over ten shared steps. Future tokens are shown decoded to pixels, with the true frame 3 s later in the inset.</figcaption>
   </figure>
 
   <div class="col">
     <p>Because perception and prediction share the same encoder family, backpropagating the future-prediction loss into the VLM could cause representation collapse or erode pre-trained knowledge. <span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> prevents both by supervising the foresight expert against a stop-gradient exponential-moving-average (EMA) teacher of the vision encoder and blocking future-prediction gradients from entering the VLM. The vision encoder adapts solely through action supervision, while its EMA teacher keeps future targets aligned in the same space.</p>
     <p>Training proceeds in three stages across 4,731 hours of video and robot trajectories. We first pre-train the VLM with discrete FAST action tokens on roughly 2,000 hours of egocentric human video from EgoDex and EgoVerse. We then introduce both experts under knowledge insulation on roughly 2,750 hours of cross-embodiment robot data from AgiBot World and Humanoid Everyday, replaying human video at 20% of the sampling mass. Finally, we post-train end-to-end on demonstrations from the target robot.</p>
+  </div>
+
+  <div class="col" id="foresight">
+    <h2>What the foresight sees</h2>
+    <p><span class="nw"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span>-sight</span> predicts future tokens rather than pixels. To inspect these predictions, we pass them through a separate decoder trained only on real frames and used only for visualization.</p>
+  </div>
+
+  <figure class="fig dark">
+    <div class="fs" id="fs">
+      <div class="fs-tabs" id="fsTabs" role="tablist" aria-label="Task"></div>
+      <div class="fs-views">
+        <div class="fs-view now">
+          <p class="fs-lab"><b>Now</b><span>head camera</span></p>
+          <div class="fs-img"><video id="fsVideo" muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5-page" preload="metadata" aria-label="Current head-camera view of the robot"></video></div>
+        </div>
+        <div class="fs-view pred">
+          <p class="fs-lab"><b>Foresight, decoded</b><span>predicted for +3 s</span></p>
+          <div class="fs-img" id="fsPred" role="img" aria-label="Predicted future tokens decoded to an image"><i></i><i></i><div class="fs-grid" id="fsGrid"></div></div>
+        </div>
+        <div class="fs-view true">
+          <p class="fs-lab"><b>What happened</b><span>camera, 3 s later</span></p>
+          <div class="fs-img" id="fsTrue" role="img" aria-label="True camera frame three seconds later"><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="fs-bar">
+        <div class="fs-segs" id="fsSegs"></div>
+        <output class="fs-read" id="fsRead"></output>
+      </div>
+    </div>
+    <figcaption>Decoded foresight on held-out Unitree G1 episodes, played in real time. The prediction refreshes once per 3 s action chunk, and the right panel shows the true frame 3 s later.</figcaption>
+  </figure>
+
+  <div class="col">
+    <p>The decoded foresight anticipates upcoming scene changes, such as the fridge coming into view or the book reaching the shelf, and tracks the true frame three seconds later.</p>
   </div>
 
   <div class="col" id="robot">
@@ -251,6 +285,6 @@
 </footer>
 
 <div class="tip" id="tip" role="tooltip" hidden></div>
-<script src="js/main.js?v=11180134" defer></script>
+<script src="js/main.js?v=11222230" defer></script>
 </body>
 </html>
