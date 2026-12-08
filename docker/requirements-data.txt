@@ -1,0 +1,5 @@
+# Only needed to convert LeRobot v2.1 datasets to v3 (scripts/data/convert_lerobot_v2_to_v3.py).
+# Install on top of the model environment WITHOUT dependencies, so the pinned packages stay untouched:
+#   pip install --no-deps -r docker/requirements-data.txt
+lerobot==0.4.4
+jsonlines==4.0.0

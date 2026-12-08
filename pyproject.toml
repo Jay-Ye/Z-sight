@@ -1,0 +1,16 @@
+[project]
+name = "z-sight"
+version = "1.0.0"
+description = "Z-sight: Unifying Vision-Language-Action and Latent World Modeling"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11,<3.13"
+# Runtime dependencies are pinned in docker/requirements.txt (torch comes from the cu128 wheel index).
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

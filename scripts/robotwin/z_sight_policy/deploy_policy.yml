@@ -1,0 +1,15 @@
+policy_name: z_sight_policy
+task_name: null
+task_config: null
+ckpt_setting: z_sight
+checkpoint_sha256: null  # required: SHA256 of the served model.safetensors
+seed: 42
+instruction_type: unseen
+eval_num_episodes: 100
+eval_output_dir: null
+server_host: 127.0.0.1
+server_port: 8000
+exec_horizon: 18
+skip_get_obs_within_replan: false
+# RoboTwin's own script/eval_policy.py does not pass the scene seed to the hook; ../evaluate.py does.
+seeded_inference: false

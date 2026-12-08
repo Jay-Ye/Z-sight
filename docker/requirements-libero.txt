@@ -1,0 +1,15 @@
+# Simulator environment only; keep separate from the Qwen training environment.
+# Requires a CUDA-capable torch installation and the pinned LIBERO source.
+mujoco==3.3.2
+robosuite==1.4.0
+bddl==1.0.1
+numpy==1.26.4
+opencv-python==4.10.0.84
+gym==0.25.2
+easydict==1.13
+future==0.18.3
+termcolor==3.3.0
+matplotlib==3.9.4
+PyYAML==6.0.3
+websockets==17.0.1
+msgpack==1.2.1

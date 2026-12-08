@@ -1,0 +1,27 @@
+Z-sight
+Copyright 2026 The Z-sight authors
+
+This repository is released under the Apache License, Version 2.0 (see LICENSE). It contains code derived from the
+following projects; each remains under the licence of its source.
+
+1. NVIDIA Isaac GR00T (https://github.com/NVIDIA/Isaac-GR00T), Apache License 2.0
+   Copyright (c) NVIDIA CORPORATION & AFFILIATES.
+   src/z_sight/data/gr00t/ (dataset loading, state/action processing, statistics, video utilities; modified).
+   The original SPDX headers are kept in the files.
+
+2. openpi (https://github.com/Physical-Intelligence/openpi), Apache License 2.0
+   Copyright Physical Intelligence.
+   src/z_sight/deploy/client/ (websocket policy client and msgpack codec, from the openpi-client package; modified)
+   and src/z_sight/deploy/server.py (websocket policy server; modified). The flow-matching action expert in
+   src/z_sight/models/vla/ is inspired by the openpi PyTorch models.
+
+3. msgpack-numpy (https://github.com/lebedov/msgpack-numpy), BSD 3-Clause License
+   Copyright (c) 2013-2022, Lev E. Givon.
+   src/z_sight/deploy/client/msgpack_numpy.py is adapted from it (through openpi).
+
+4. EgoDex (https://github.com/apple/ml-egodex), Apple sample-code licence
+   Copyright (C) 2025 Apple Inc. All Rights Reserved.
+   src/z_sight/data/embodiments/egodex/skeleton_tfs.py (list of skeleton joint names; unmodified apart from a source URL in the header). The licence text is
+   in src/z_sight/data/embodiments/egodex/LICENSE.txt.
+
+The datasets are distributed under the licences of their original sources; see UNIDATA.md.

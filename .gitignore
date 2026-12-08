@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv*/
+.env
+wandb/
+/checkpoints/
+/pretrained/
+/data/
+*.log
+assets/stats/.scan_cache/
