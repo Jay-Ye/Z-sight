@@ -10,7 +10,7 @@
   <a href="https://www.linkedin.com/in/hao-dong-711324309/">Hao Dong</a><sup>2</sup>,
   <a href="https://gelev97.github.io">Ruohai Ge</a><sup>2</sup>,
   <a href="https://rongxuezoe.github.io">Rong Xue</a><sup>2</sup>,
-  <a href="https://personal-site-abc.pages.dev">Benjamin J Kolligs</a><sup>1</sup>,<br/>
+  <a href="https://personal-site-abc.pages.dev">Benjamin J Kolligs</a><sup>1</sup>,
   <a href="https://adityadutt09.github.io/">Aditya Dutt</a><sup>1</sup>,
   <a href="https://scholar.google.com/citations?hl=en&user=7P_TO5sAAAAJ">Sasanka Nagavalli</a><sup>1</sup>,
   <a href="https://www.linkedin.com/in/nassim-a-samad-8bb56733/">Nassim A. Samad</a><sup>1</sup>,
