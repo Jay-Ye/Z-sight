@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Head-camera mount for the Unitree G1 | Z-sight</title>
+<meta name="description" content="A two-piece 3D-printed mount that puts a ZED camera on the head of a Unitree G1. STL files, parts list and installation steps.">
+<meta name="theme-color" content="#0b1719">
+<link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Instrument+Sans:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=12091800">
+<style>
+  .nav.light { position: static; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .nav.light nav a span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .mt { padding: 56px 0 96px; }
+  .mt h1 { font: 600 clamp(32px, 5vw, 46px)/1.1 var(--display); letter-spacing: -0.025em; }
+  .mt .lede { margin-top: 16px; color: var(--ink-2); }
+  .mt h2 { margin-top: 56px; }
+  .mt ol, .mt ul { margin: 0; padding-left: 1.3em; }
+  .mt li + li { margin-top: .55em; }
+  .dl { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; font-size: 15px; font-weight: 500; }
+  .dl a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; }
+  .dl a:hover { background: var(--soft); border-color: #cfcfcf; }
+  .dl a.main { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .dl a.main:hover { background: #333; }
+  .dl small { font-weight: 400; color: var(--ink-3); }
+  .dl a.main small { color: rgba(255,255,255,.65); }
+  .mt .fig { width: min(860px, 100% - 40px); }
+  .mt .fig img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .parts { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .parts th, .parts td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .parts th { font-weight: 500; color: var(--ink-2); font-size: 14.5px; }
+  .mt .parts th, .mt .parts td { white-space: normal; }
+  .mt .parts td { vertical-align: middle; }
+  .mt .parts td:first-child { width: 88px; padding: 6px 16px 6px 0; }
+  .mt .parts td:nth-child(2) { width: 27%; font-weight: 500; }
+  .mt .parts td:nth-child(3) { width: 48px; }
+  .parts img { width: 72px; height: 72px; max-width: none; padding: 5px; background: var(--soft); border-radius: 8px; }
+  .credit { margin-top: 1.4em; font-size: 14px; color: var(--ink-3); }
+  .v-stage { position: relative; height: min(560px, 118vw); border-radius: 12px; background: #f1f2f1; overflow: hidden; }
+  .v-stage canvas { display: block; position: absolute; inset: 0; cursor: grab; }
+  .v-stage canvas:active { cursor: grabbing; }
+  .mt .v-stage .v-poster { position: absolute; inset: 0; height: 100%; object-fit: contain; border: 0; background: none; }
+  .viewer.ready .v-poster { display: none; }
+  .v-hint { position: absolute; right: 14px; top: 12px; font-size: 13px; color: var(--ink-2); pointer-events: none; }
+  .viewer:not(.ready) .v-hint, .viewer:not(.ready) .v-bar { visibility: hidden; }
+  .v-bar { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+  .v-play { flex: none; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .v-play:hover { background: var(--soft); }
+  .v-play svg { width: 18px; height: 18px; fill: currentColor; }
+  .viewer:not(.paused) .pl, .viewer.paused .pa { display: none; }
+  .v-steps { flex: 1; display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+  .v-steps button { flex: 1 1 0; min-width: 0; padding: 6px 0; border: 0; background: none; text-align: left; font-size: 14px; line-height: 1.3; color: var(--ink-2); }
+  .v-steps button.on, .v-steps button:hover { color: var(--ink); }
+  .v-steps i { display: block; height: 4px; margin-bottom: 7px; border-radius: 2px; background: rgba(0,0,0,.13); overflow: hidden; }
+  .v-steps i b { display: block; width: 0; height: 100%; background: var(--ink); }
+  @media (max-width: 640px) {
+    .v-steps { gap: 5px; } .v-steps button { font-size: 12px; }
+    .mt .parts td:first-child { width: 66px; padding-right: 10px; } .parts img { width: 56px; height: 56px; }
+    .mt .parts { font-size: 15px; }
+  }
+  .note { margin-top: 1.15em; padding: 14px 18px; background: var(--soft); border-radius: 10px; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="zglyph" viewBox="0.1 -6.45 7.1 6.7">
+    <path d="M4.234-3.188C4.609-3.172 4.781-3.141 4.828-3.094 4.844-3.078 4.844-3.047 4.859-3.031 4.859-2.938 4.938-2.938 4.969-2.938 5.125-2.938 5.406-3.094 5.406-3.281 5.406-3.5 5.016-3.547 4.813-3.563 4.797-3.563 4.672-3.578 4.672-3.578 4.672-3.594 4.813-3.734 4.891-3.813 5.75-4.672 6.953-6.031 6.953-6.125 6.953-6.156 6.938-6.188 6.875-6.188 6.813-6.188 6.578-6.141 6.313-5.938 6.156-5.938 5.922-5.938 5.406-6.031 4.906-6.125 4.578-6.188 4.219-6.188 3.641-6.188 3.094-5.984 2.625-5.688 1.797-5.172 1.734-4.656 1.734-4.641 1.734-4.609 1.734-4.563 1.813-4.563 1.984-4.563 2.531-4.828 2.609-5.078 2.734-5.422 2.844-5.625 3.469-5.625 3.547-5.625 3.797-5.625 4.344-5.531 4.797-5.453 5.172-5.375 5.484-5.375 5.594-5.375 5.703-5.375 5.813-5.406 5.328-4.844 4.906-4.375 4.125-3.578L3.219-3.578C2.734-3.578 2.656-3.297 2.656-3.266 2.656-3.188 2.734-3.188 2.891-3.188L3.719-3.188C3.656-3.109 3.219-2.688 2.047-1.625 2.031-1.609 1.375-1.016.625-.375.5-.281.328-.125.328-.063.328-.031.344 0 .406 0 .531 0 .719-.094.828-.156 1-.25 1.156-.25 1.297-.25 1.703-.25 2.297-.188 2.703-.141 3.141-.078 3.75 0 4.203 0 4.859 0 5.391-.375 5.688-.641 6.234-1.125 6.391-1.766 6.391-1.828 6.391-1.875 6.359-1.891 6.313-1.891 6.141-1.891 5.594-1.625 5.516-1.359 5.469-1.188 5.375-.875 5.094-.563 4.828-.563 4.5-.563 3.672-.672 3.219-.719 2.531-.813 2.063-.813 2-.813 1.781-.813 1.609-.781Z"/>
+  </symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<header class="nav light">
+  <a class="mark" href="../index.html" aria-label="Z-sight, back to the project page"><svg class="z" aria-hidden="true"><use href="#zglyph"/></svg><span class="vh">Z</span><span>-sight</span></a>
+  <nav aria-label="Links">
+    <a href="../index.html"><span>Project page</span></a>
+    <a href="https://github.com/Jay-Ye/Z-sight" rel="noopener"><span>Code</span></a>
+  </nav>
+</header>
+
+<main class="mt">
+
+  <div class="col">
+    <h1>Head-camera mount for the Unitree G1</h1>
+    <p class="lede">A two-piece 3D-printed clamp that carries a ZED camera on the head of a Unitree G1. It grips the head shell from above and below, so nothing on the robot is drilled or disassembled.</p>
+    <p class="dl"><a class="main" href="../assets/mount/g1_zed_mount.zip" download><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Download STL files <small>.zip, 160 KB</small></a><a href="https://www.amazon.com/dp/B075M336JZ" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>SmallRig ball head <small>Amazon</small></a></p>
+  </div>
+
+  <figure class="fig viewer" id="viewer">
+    <div class="v-stage" role="img" aria-label="Animated 3D assembly: the ball head is fixed to the forehead bridge, the bridge is lowered onto the head, the cradle slides in from the rear, four M4 screws clamp the parts, and the ZED camera is screwed on top.">
+      <img class="v-poster" src="../assets/mount/assembly.jpg" alt="">
+      <span class="v-hint">Drag to rotate</span>
+    </div>
+    <div class="v-bar">
+      <button class="v-play" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pa" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button>
+      <div class="v-steps"><button type="button"><i><b></b></i><span>1. Ball head</span></button><button type="button"><i><b></b></i><span>2. Bridge</span></button><button type="button"><i><b></b></i><span>3. Cradle</span></button><button type="button"><i><b></b></i><span>4. M4 screws</span></button><button type="button"><i><b></b></i><span>5. ZED</span></button></div>
+    </div>
+    <figcaption>Orange and blue are the printed parts. The ball head and camera are drawn approximately.</figcaption>
+  </figure>
+
+  <div class="col">
+    <h2>Parts</h2>
+    <table class="parts">
+      <thead><tr><th><span class="vh">Picture</span></th><th>Item</th><th>Qty</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><img src="../assets/mount/thumb_bridge.png" width="72" height="72" alt=""></td><td>Forehead bridge</td><td>1</td><td>3D-printed. Its flat face carries the ball head.</td></tr>
+        <tr><td><img src="../assets/mount/thumb_cradle.png" width="72" height="72" alt=""></td><td>Rear cradle</td><td>1</td><td>3D-printed. Slides in from behind and supports the lower edge of the head shell.</td></tr>
+        <tr><td><img src="../assets/mount/thumb_ballhead.png" width="72" height="72" alt=""></td><td><a href="https://www.amazon.com/dp/B075M336JZ" rel="noopener">SmallRig ball head</a></td><td>1</td><td>Connects the bridge to the camera. Its 1/4″ screw and knurled wheel are included.</td></tr>
+        <tr><td><img src="../assets/mount/thumb_camera.png" width="72" height="72" alt=""></td><td>ZED camera</td><td>1</td><td>Screws onto the top of the ball head.</td></tr>
+        <tr><td><img src="../assets/mount/thumb_screw.png" width="72" height="72" alt=""></td><td>M4 × 40 screw</td><td>4</td><td>Socket head. Clamps the two printed parts together.</td></tr>
+        <tr><td><img src="../assets/mount/thumb_nut.png" width="72" height="72" alt=""></td><td>M4 lock nut</td><td>4</td><td>Sits in the hex pockets under the cradle.</td></tr>
+        <tr><td><img src="../assets/mount/thumb_washer.png" width="72" height="72" alt=""></td><td>M4 washer</td><td>4</td><td>Goes under each screw head.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Printing</h2>
+    <ul>
+      <li>Print both files at 100% scale, in millimetres, in the orientation they come in. Do not scale them in the slicer: that also changes the bolt holes and nut pockets.</li>
+      <li>PETG, ASA or PA-CF. PLA is fine for a fit check only.</li>
+      <li>A reasonable start: 0.2 mm layers and 5 to 6 walls. Print the bridge solid (100% infill) and the cradle at about 40%.</li>
+      <li>The bridge needs supports. Clear the support material and burrs from every hole and nut pocket before assembly.</li>
+      <li>The larger part is 107 × 160 × 83 mm, so the bed must be at least 180 × 180 mm.</li>
+    </ul>
+
+    <h2>Installation</h2>
+    <ol>
+      <li>On the bench, fix the ball head to the bridge. Remove its cold-shoe plate, stand it on the flat face, and fasten it from the head-facing side with the included 1/4″ screw and knurled wheel, which sit in the round recess. They cannot be reached once the bridge is on the robot.</li>
+      <li>Power the robot off and support it. Lower the bridge straight down onto the head, flat face toward the front.</li>
+      <li>Slide the cradle in horizontally from behind, open slot forward, until its rear wall meets the back of the head. Check that no cable is in its path.</li>
+      <li>Put the four lock nuts into the hex pockets under the cradle and insert the M4 screws with washers from above. Tighten them by hand, a little at a time in alternation. A gap of about 5 mm between the two parts is intended. Stop if the shell flexes.</li>
+      <li>Screw the ZED onto the ball head, aim it, and lock the knob. Secure the cable so that it does not pull on the camera.</li>
+    </ol>
+    <p class="note">The fit is derived from Unitree's public head mesh, and the mount carries no load rating. Test-fit it with the robot powered off, and check it for looseness before every session. Recalibrate the camera after re-aiming the ball head.</p>
+    <p class="credit">Head model: <a href="https://github.com/unitreerobotics/xr_teleoperate" rel="noopener">unitreerobotics/xr_teleoperate</a>, © 2025 Unitree Robotics, <a href="http://www.apache.org/licenses/LICENSE-2.0" rel="noopener">Apache 2.0</a>, converted for display.</p>
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="col">Maven Robotics and the University of Southern California</div>
+</footer>
+
+<script src="../assets/mount/viewer.js?v=12091800" defer></script>
+</body>
+</html>
