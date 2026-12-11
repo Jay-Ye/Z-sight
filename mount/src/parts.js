@@ -80,10 +80,19 @@ export function ballhead() {
   top.position.set(Math.sin(TILT) * BALL, 0, Math.cos(TILT) * BALL);
   return group(base, top);
 }
-// Knurled wheel and 1/4-20 screw that come with the ball head; they sit in the recess under the flat face.
+// Fastening that comes with the ball head, all along the face normal from the centre of the flat face:
+// the cold-shoe plate sits in the head-side recess with its 1/4-20 stud through the bore, and the knurled
+// wheel is the nut on top of the face. The ball head's threaded hole then screws onto the stud.
+export const WHEEL = 4.5;
+export function coldshoe() {
+  const r = 1.5, h = 9, s = new THREE.Shape();
+  s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.lineTo(h, -h + r); s.lineTo(h, h - r); s.lineTo(h - r, h); s.lineTo(-h + r, h); s.lineTo(-h, h - r); s.lineTo(-h, -h + r); s.closePath();
+  const plate = prism(s, 2.6, black(), 0.3); plate.position.z = -8.6;
+  const g = group(plate, quarter(-6, 9, steel())); g.rotation.y = TILT;
+  return group(g);
+}
 export function lockwheel() {
-  const w = knurled(12.5, 4.5, black(), 3.1); w.position.z = -10.6;
-  const g = group(w, quarter(-10.4, 4, steel())); g.rotation.y = TILT;
+  const g = group(knurled(12.5, WHEEL, black(), 3.2)); g.rotation.y = TILT;
   return group(g);
 }
 // Stereo camera, 170 x 32 x 27 mm envelope. Origin: centre of its underside.

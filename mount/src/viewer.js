@@ -5,7 +5,7 @@ import * as P from './parts.js';
 const root = document.getElementById('viewer');
 const FACE = new THREE.Vector3(57.79, 0, 531.29), UP = new THREE.Vector3(Math.sin(P.TILT), 0, Math.cos(P.TILT));
 const BOLTS = [[-15, 70], [-1, 70], [-15, -70], [-1, -70]];
-const STEP = 2.2, HOLD = 3, TOTAL = 5 * STEP, LIFT = 70;
+const STEP = 2.2, HOLD = 3, TOTAL = 5 * STEP, LIFT = 55;
 
 function start() {
   const stage = root.querySelector('.v-stage');
@@ -14,7 +14,7 @@ function start() {
   stage.prepend(renderer.domElement);
   const scene = new THREE.Scene(); P.lights(scene);
   const cam = new THREE.PerspectiveCamera(26, 1, 10, 5000); cam.up.set(0, 0, 1);
-  const target = new THREE.Vector3(4, 0, 526);
+  const target = new THREE.Vector3(4, 0, 531);
   const ctl = new OrbitControls(cam, renderer.domElement);
   ctl.enableZoom = ctl.enablePan = false; ctl.enableDamping = true; ctl.target.copy(target);
   ctl.minPolarAngle = 0.25; ctl.maxPolarAngle = 2.5;
@@ -30,8 +30,10 @@ function start() {
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
   scene.add(P.head());
   add(P.bridge(), v(0, 0, 0), -1, v(0, 0, 0));
-  add(P.ballhead(), FACE, 0, UP.clone().multiplyScalar(42), 0, 0.6);
-  add(P.lockwheel(), FACE, 0, UP.clone().multiplyScalar(-40), 0.3, 1);
+  moving[0].ghost = true;   // see-through while the cold-shoe plate goes into the recess underneath
+  add(P.coldshoe(), FACE, 0, UP.clone().multiplyScalar(-38), 0, 0.4);
+  add(P.lockwheel(), FACE, 0, UP.clone().multiplyScalar(32), 0.3, 0.7);
+  add(P.ballhead(), FACE.clone().addScaledVector(UP, P.WHEEL), 0, UP.clone().multiplyScalar(28), 0.6, 1);
   moving.forEach(m => { m.lifted = true; });   // assembled off the robot, lowered together in step 2
   add(P.cradle(), v(0, 0, 0), 2, v(-120, 0, 0));
   for (const [x, y] of BOLTS) {
@@ -39,7 +41,7 @@ function start() {
     add(P.washer(), v(x, y, 490), 3, v(0, 0, 55), 0.3, 0.8);
     add(P.screw(), v(x, y, 490.8), 3, v(0, 0, 70), 0.4, 1);
   }
-  add(P.camera(), FACE.clone().addScaledVector(UP, P.BALL).add(v(0, 0, P.PLATE)), 4, v(0, 0, 60));
+  add(P.camera(), FACE.clone().addScaledVector(UP, P.BALL + P.WHEEL).add(v(0, 0, P.PLATE)), 4, v(0, 0, 60));
 
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const clamp = x => Math.min(1, Math.max(0, x));
@@ -50,11 +52,12 @@ function start() {
     const lift = LIFT * (1 - ease(clamp(t / STEP - 1)));
     for (const m of moving) {
       const p = clamp(t / STEP - m.step), q = clamp((p - m.a) / (m.b - m.a));
-      const show = clamp(q / 0.18), k = 1 - ease(clamp((q - 0.12) / 0.78));
-      m.obj.visible = show > 0;
+      const k = 1 - ease(clamp((q - 0.12) / 0.78));
+      m.obj.visible = q > 0;
       m.obj.position.copy(m.at).addScaledVector(m.from, k);
       if (m.lifted) m.obj.position.z += lift;
-      for (const x of m.mats) { const tr = show < 1; if (x.transparent !== tr) { x.transparent = tr; x.needsUpdate = true; } x.opacity = show; }
+      const op = m.ghost ? 1 - 0.65 * Math.sin(Math.PI * clamp(t / (0.5 * STEP))) : 1;
+      for (const x of m.mats) { const tr = op < 0.995; if (x.transparent !== tr) { x.transparent = tr; x.depthWrite = !tr; x.needsUpdate = true; } x.opacity = tr ? op : 1; }
     }
     const cur = Math.min(4, Math.floor(t / STEP - 1e-6));
     btns.forEach((b, i) => {
